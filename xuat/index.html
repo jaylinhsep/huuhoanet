@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kế Hoạch Hàng Xuất - Vietsun</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --header-bg: #1e293b;
+      --emerald-bg: #ecfdf5;
+      --emerald-text: #047857;
+      --amber-bg: #fffbeb;
+      --amber-text: #b45309;
+      --sky-bg: #f0f9ff;
+      --sky-border: #38bdf8;
+      --sky-text: #0369a1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .owner-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      border: 1px solid #fde68a;
+    }
+
+    h2#pageTitle {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .stats-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .stat-pill.assigned {
+      background: var(--emerald-bg);
+      color: var(--emerald-text);
+      border-color: #a7f3d0;
+    }
+
+    .stat-pill.unassigned {
+      background: #fff7ed;
+      color: #c2410c;
+      border-color: #fed7aa;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .stat-pill.unassigned:hover {
+      background: #ffedd5;
+    }
+
+    .stat-pill.unassigned.active {
+      background: #ea580c;
+      color: #ffffff;
+      border-color: #ea580c;
+    }
+
+    /* Owner filter bar */
+    .owner-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .owner-bar-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-right: 4px;
+    }
+
+    .owner-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .owner-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .owner-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.28);
+    }
+
+    .owner-btn .owner-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.08);
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .owner-btn.active .owner-count {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quick-chips {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .chip-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      color: var(--text);
+    }
+
+    .chip-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    #dateFilter {
+      padding: 7px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+      background-color: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 400px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 13px;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 8px 14px 8px 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    #searchInput:focus,
+    #dateFilter:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s, border-color 0.15s;
+    }
+
+    .refresh-btn:hover {
+      background-color: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    #loading {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 40px 16px;
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .error-box {
+      text-align: center;
+      color: #b91c1c;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      max-height: calc(100vh - 260px);
+    }
+
+    table {
+      width: 100%;
+      min-width: 1120px;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: var(--header-bg);
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 12px 11px;
+      border-bottom: 1px solid #334155;
+      white-space: nowrap;
+    }
+
+    thead th.center { text-align: center; }
+    thead th.right { text-align: right; }
+
+    tbody td {
+      padding: 10px 11px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      white-space: nowrap;
+      color: #1e293b;
+    }
+
+    tbody tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    tbody tr.has-truck td {
+      background-color: #f0fdf4;
+    }
+
+    tbody tr.has-truck td:first-child {
+      box-shadow: inset 3px 0 0 #22c55e;
+    }
+
+    tbody tr.has-truck:hover td {
+      background-color: #dcfce7;
+    }
+
+    tbody tr.no-truck td {
+      background-color: #fff7ed;
+    }
+
+    tbody tr.no-truck td:first-child {
+      box-shadow: inset 3px 0 0 #f97316;
+    }
+
+    tbody tr.no-truck:hover td {
+      background-color: #ffedd5;
+    }
+
+    .chuhang-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .chuhang-badge.LOG { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .chuhang-badge.PTTT { background: #fdf4ff; color: #a21caf; border-color: #f5d0fe; }
+    .chuhang-badge.CSS { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+    .chuhang-badge.VSV { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+    .chuhang-badge.VSDAD { background: #fefce8; color: #a16207; border-color: #fde047; }
+    .chuhang-badge.DPT { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+    .chuhang-badge.CANGNAMHAI { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .plate-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      font-weight: 700;
+      font-size: 12px;
+      color: #166534;
+    }
+
+    .no-plate-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .empty-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background-color: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .copy-btn.copied {
+      background-color: var(--emerald-bg);
+      border-color: #34d399;
+      color: var(--emerald-text);
+    }
+
+    .truncate-cell {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .truncate-cell:hover {
+      text-decoration: underline;
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    /* Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--header-bg);
+      color: #f8fafc;
+    }
+
+    .modal-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+
+    .detail-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .detail-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .detail-value a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .detail-value a:hover {
+      text-decoration: underline;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .modal-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .modal-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .modal-btn.primary.copied {
+      background: var(--emerald-text);
+      border-color: var(--emerald-text);
+    }
+
+    /* Mobile Card View */
+    .mobile-cards {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .m-card:active {
+      transform: scale(0.99);
+    }
+
+    .m-card.has-truck {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      border-left: 4px solid #22c55e;
+    }
+
+    .m-card.no-truck {
+      background: #fff7ed;
+      border-color: #fed7aa;
+      border-left: 4px solid #f97316;
+    }
+
+    .m-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .m-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .m-card-kho {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .m-card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .m-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .m-tag.cont {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .m-tag.assigned {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .m-tag.unassigned {
+      background: #ffedd5;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+
+    .m-tag-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      opacity: 0.75;
+    }
+
+    .m-card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 10px; }
+      .header-card { padding: 14px; }
+      h2#pageTitle { font-size: 15px; }
+      .search-wrap { max-width: 100%; }
+      .modal-body { grid-template-columns: 1fr; }
+      .table-card { display: none !important; }
+      .mobile-cards.has-data { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <div class="header-top">
+        <div class="title-wrap">
+          <span class="owner-badge">HÀNG XUẤT</span>
+          <h2 id="pageTitle">KẾ HOẠCH CONT HÀNG XUẤT: 0 CHUYẾN</h2>
+        </div>
+        <div class="stats-row" id="statsRow">
+          <span class="stat-pill">Tổng: <strong id="statTotal">0</strong></span>
+          <span class="stat-pill assigned">Đã có xe: <strong id="statHasTruck">0</strong></span>
+          <button type="button" class="stat-pill unassigned" id="onlyNoTruckBtn" title="Bấm để chỉ lọc các cont chưa có xe">
+            Chưa có xe: <strong id="statNoTruck">0</strong>
+          </button>
+        </div>
+      </div>
+
+      <!-- Nút lọc chọn chủ hàng -->
+      <div class="owner-bar" id="ownerBar">
+        <span class="owner-bar-label">Chủ hàng:</span>
+        <button type="button" class="owner-btn active" data-owner="ALL">
+          Tất cả <span class="owner-count" id="count-ALL">0</span>
+        </button>
+        <button type="button" class="owner-btn" data-owner="LOG">
+          LOG <span class="owner-count" id="count-LOG">0</span>
+        </button>
+        <button type="button" class="owner-btn" data-owner="PTTT">
+          PTTT <span class="owner-count" id="count-PTTT">0</span>
+        </button>
+        <button type="button" class="owner-btn" data-owner="CSS">
+          CSS <span class="owner-count" id="count-CSS">0</span>
+        </button>
+        <button type="button" class="owner-btn" data-owner="VSV">
+          VSV <span class="owner-count" id="count-VSV">0</span>
+        </button>
+        <button type="button" class="owner-btn" data-owner="VSDAD">
+          VSDAD <span class="owner-count" id="count-VSDAD">0</span>
+        </button>
+        <button type="button" class="owner-btn" data-owner="DPT">
+          DPT <span class="owner-count" id="count-DPT">0</span>
+        </button>
+        <button type="button" class="owner-btn" data-owner="CANGNAMHAI">
+          CANGNAMHAI <span class="owner-count" id="count-CANGNAMHAI">0</span>
+        </button>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" id="chipAllDays">4 ngày</button>
+            <button type="button" class="chip-btn" id="chipYesterday">Hôm qua</button>
+            <button type="button" class="chip-btn" id="chipToday">Hôm nay</button>
+            <button type="button" class="chip-btn" id="chipTomorrow">Ngày mai</button>
+            <button type="button" class="chip-btn" id="chipDayAfter">Ngày kia</button>
+          </div>
+          <input type="date" id="dateFilter" title="Chọn ngày cụ thể" />
+        </div>
+
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Tìm chủ hàng, khách, kho, số cont, biển số xe, tài xế..."
+            autocomplete="off"
+          />
+        </div>
+
+        <button type="button" class="refresh-btn" id="refreshBtn" title="Tải lại dữ liệu mới nhất">
+          🔄 Làm mới
+        </button>
+      </div>
+    </div>
+
+    <div id="loading">Đang tải dữ liệu hàng xuất từ hệ thống TMS, vui lòng đợi...</div>
+    <div id="errorBox" class="error-box" style="display: none;"></div>
+
+    <div class="table-card" id="tableCard" style="display: none;">
+      <div class="table-wrapper">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th class="center">Copy</th>
+              <th>Ngày</th>
+              <th class="center">Chủ hàng</th>
+              <th>Chuyến tàu</th>
+              <th>Khách / Kho đóng</th>
+              <th>Địa Chỉ</th>
+              <th>Hàng Hóa</th>
+              <th class="right">TL</th>
+              <th>Lấy rỗng</th>
+              <th>Số Cont</th>
+              <th>Số Seal</th>
+              <th>Đơn vị VC</th>
+              <th>Biển Số Xe</th>
+              <th>Tên Tài Xế</th>
+              <th>Số Điện Thoại</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mobile-cards" id="mobileCards"></div>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 class="modal-title" id="modalTitle">Chi tiết cont hàng xuất</h3>
+          <span id="modalBadges"></span>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn primary" id="modalCopyBtn">📋 Copy thông tin</button>
+        <button type="button" class="modal-btn" id="modalFooterCloseBtn">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_LIST = ['LOG', 'PTTT', 'CSS', 'VSV', 'VSDAD', 'DPT', 'CANGNAMHAI'];
+    const WORKER_ENDPOINTS = [
+      'https://huuhoanet.jaywoodstore.workers.dev/?mode=xuat',
+      'https://track.jaywoodstore.workers.dev/?mode=xuat'
+    ];
+
+    let allRows = [];
+    let currentFilteredRows = [];
+    let selectedOwner = 'ALL';
+    let onlyNoTruck = false;
+    let initialDateApplied = false;
+
+    function formatDateYMD(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatYmdToDmy(ymd) {
+      const parts = String(ymd || '').split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : ymd;
+    }
+
+    function formatYmdToShort(ymd) {
+      const parts = String(ymd || '').split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : ymd;
+    }
+
+    function getQuickDates() {
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dayAfter = new Date(today);
+      dayAfter.setDate(dayAfter.getDate() + 2);
+      return {
+        yesterdayYmd: formatDateYMD(yesterday),
+        todayYmd: formatDateYMD(today),
+        tomorrowYmd: formatDateYMD(tomorrow),
+        dayAfterYmd: formatDateYMD(dayAfter)
+      };
+    }
+
+    function applyDefaultDateIfNeeded() {
+      if (initialDateApplied) return;
+      initialDateApplied = true;
+      const { todayYmd, yesterdayYmd, tomorrowYmd } = getQuickDates();
+      const hasToday = allRows.some((r) => r.ngayTraHang === todayYmd);
+      const hasYesterday = allRows.some((r) => r.ngayTraHang === yesterdayYmd);
+      const hasTomorrow = allRows.some((r) => r.ngayTraHang === tomorrowYmd);
+      document.getElementById('dateFilter').value = hasToday
+        ? todayYmd
+        : hasTomorrow
+        ? tomorrowYmd
+        : hasYesterday
+        ? yesterdayYmd
+        : '';
+    }
+
+    function syncQuickChips() {
+      const dateVal = document.getElementById('dateFilter').value.trim();
+      const { yesterdayYmd, todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
+      document.getElementById('chipAllDays').classList.toggle('active', dateVal === '');
+      document.getElementById('chipYesterday').classList.toggle('active', dateVal === yesterdayYmd);
+      document.getElementById('chipToday').classList.toggle('active', dateVal === todayYmd);
+      document.getElementById('chipTomorrow').classList.toggle('active', dateVal === tomorrowYmd);
+      document.getElementById('chipDayAfter').classList.toggle('active', dateVal === dayAfterYmd);
+    }
+
+    function syncOwnerButtons(rowsForDateAndSearch) {
+      const counts = { ALL: rowsForDateAndSearch.length };
+      for (const owner of OWNER_LIST) counts[owner] = 0;
+      for (const r of rowsForDateAndSearch) {
+        if (counts[r.chuHang] !== undefined) counts[r.chuHang]++;
+      }
+
+      const allCountEl = document.getElementById('count-ALL');
+      if (allCountEl) allCountEl.textContent = counts.ALL;
+      for (const owner of OWNER_LIST) {
+        const el = document.getElementById(`count-${owner}`);
+        if (el) el.textContent = counts[owner];
+      }
+
+      document.querySelectorAll('#ownerBar .owner-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.owner === selectedOwner);
+      });
+    }
+
+    function updateSummaryAndTitle(rows) {
+      const dateVal = document.getElementById('dateFilter').value.trim();
+      const { yesterdayYmd, todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
+
+      let hasTruckCount = 0;
+      let noTruckCount = 0;
+      for (const r of rows) {
+        if (r.bienSoXe) hasTruckCount++;
+        else noTruckCount++;
+      }
+
+      document.getElementById('statTotal').textContent = rows.length;
+      document.getElementById('statHasTruck').textContent = hasTruckCount;
+      document.getElementById('statNoTruck').textContent = noTruckCount;
+      document.getElementById('onlyNoTruckBtn').classList.toggle('active', onlyNoTruck);
+
+      let dateLabel = '4 ngày (Hôm qua → Ngày kia)';
+      if (dateVal === yesterdayYmd) dateLabel = `hôm qua (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal === todayYmd) dateLabel = `hôm nay (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal === tomorrowYmd) dateLabel = `ngày mai (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal === dayAfterYmd) dateLabel = `ngày kia (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal) dateLabel = `ngày ${formatYmdToDmy(dateVal)}`;
+
+      const ownerText = selectedOwner === 'ALL' ? 'TẤT CẢ CHỦ HÀNG' : selectedOwner;
+      document.getElementById('pageTitle').textContent =
+        `KẾ HOẠCH HÀNG XUẤT (${ownerText}) ${dateLabel}: ${rows.length} CONT (${noTruckCount} chưa điều xe)`;
+    }
+
+    async function fetchFromAvailableWorker(forceRefresh) {
+      const params = new URLSearchParams(window.location.search);
+      const customApi = params.get('api');
+      const candidates = customApi ? [customApi] : WORKER_ENDPOINTS;
+
+      let lastErr = null;
+      for (const base of candidates) {
+        try {
+          const sep = base.includes('?') ? '&' : '?';
+          const endpoint = forceRefresh ? `${base}${sep}refresh=1` : base;
+          const res = await fetch(endpoint, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Lỗi API');
+          if (!customApi && data.mode !== 'xuat') {
+            throw new Error('Worker chưa cập nhật mode=xuat');
+          }
+          return data;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Không thể kết nối Worker API');
+    }
+
+    async function loadData(forceRefresh = false) {
+      const loadingEl = document.getElementById('loading');
+      const errorEl = document.getElementById('errorBox');
+      const tableCard = document.getElementById('tableCard');
+
+      loadingEl.style.display = 'block';
+      loadingEl.textContent = 'Đang tải dữ liệu hàng xuất từ hệ thống TMS, vui lòng đợi...';
+      errorEl.style.display = 'none';
+
+      try {
+        const data = await fetchFromAvailableWorker(forceRefresh);
+        allRows = Array.isArray(data.rows) ? data.rows : [];
+        applyDefaultDateIfNeeded();
+        loadingEl.style.display = 'none';
+        tableCard.style.display = 'block';
+        document.getElementById('mobileCards').classList.add('has-data');
+        filterTable();
+      } catch (err) {
+        loadingEl.style.display = 'none';
+        errorEl.style.display = 'block';
+        errorEl.textContent = `Không thể tải dữ liệu: ${err.message}`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCustomerWarehouse(row) {
+      const kh = (row.khachHang || '').trim();
+      const kho = (row.khoTra || '').trim();
+      if (kh && kho && kh.toLowerCase() !== kho.toLowerCase()) {
+        return `${kh} — ${kho}`;
+      }
+      return kho || kh || '—';
+    }
+
+    function formatEmptyPickup(row) {
+      const noiLay = (row.noiLayCont || '').trim();
+      const loai = (row.loaiCont || '').trim();
+      if (noiLay && loai && !noiLay.includes(loai.replace("'", ''))) {
+        return `${noiLay} (${loai})`;
+      }
+      return noiLay || loai || '—';
+    }
+
+    async function copyRow(rowIndex, btn) {
+      const row = currentFilteredRows[rowIndex];
+      if (!row) return;
+
+      const lines = [
+        'THÔNG TIN CONT HÀNG XUẤT:',
+        `- Chủ hàng: ${row.chuHang}`,
+        `- Ngày đóng/trả: ${formatYmdToDmy(row.ngayTraHang)}`,
+        `- Tàu / Chuyến: ${[row.tau, row.chuyenTau].filter(Boolean).join(' - ') || '—'}`,
+        `- Khách / Kho: ${formatCustomerWarehouse(row)}`,
+        `- Địa chỉ: ${row.diaChi || '—'}`,
+        row.lienHe ? `- Liên hệ: ${row.lienHe}` : '',
+        `- Hàng hóa: ${row.hangHoa || '—'}${row.trongLuong ? ` (${row.trongLuong}T)` : ''}`,
+        `- Nơi lấy rỗng: ${formatEmptyPickup(row)}`,
+        `- Số Cont: ${row.soCont || '—'}`,
+        `- Số Seal: ${row.soSeal || '—'}`,
+        `- Đơn vị VC: ${row.donViVc || '—'}`,
+        `- Biển số xe: ${row.bienSoXe || 'Chưa điều xe'}`,
+        `- Tên tài xế: ${row.tenTaiXe || 'Chưa có thông tin'}`,
+        row.soDienThoai ? `- SĐT: ${row.soDienThoai}` : '',
+        row.cccd ? `- CCCD: ${row.cccd}` : '',
+        row.gplx ? `- GPLX: ${row.gplx}` : ''
+      ].filter(Boolean);
+
+      const text = lines.join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      const originalText = btn.textContent;
+      btn.textContent = '✔ Đã copy';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('copied');
+      }, 2000);
+    }
+
+    function openDetailModal(rowIndex) {
+      const row = currentFilteredRows[rowIndex];
+      if (!row) return;
+
+      document.getElementById('modalBadges').innerHTML =
+        `<span class="chuhang-badge ${escapeHtml(row.chuHang)}">${escapeHtml(row.chuHang)}</span>`;
+
+      const phoneHtml = row.soDienThoai
+        ? `<a href="tel:${escapeHtml(row.soDienThoai)}">${escapeHtml(row.soDienThoai)}</a>`
+        : '—';
+
+      const fields = [
+        { label: 'Chủ hàng', value: `<span class="chuhang-badge ${escapeHtml(row.chuHang)}">${escapeHtml(row.chuHang)}</span>` },
+        { label: 'Ngày đóng / trả', value: escapeHtml(formatYmdToDmy(row.ngayTraHang)) },
+        { label: 'Tàu / Chuyến', value: escapeHtml([row.tau, row.chuyenTau].filter(Boolean).join(' • ') || '—'), full: true },
+        { label: 'Khách hàng', value: escapeHtml(row.khachHang || '—') },
+        { label: 'Kho đóng hàng', value: escapeHtml(row.khoTra || '—') },
+        { label: 'Địa chỉ', value: escapeHtml(row.diaChi || '—'), full: true },
+        { label: 'Liên hệ kho', value: escapeHtml(row.lienHe || '—'), full: true },
+        { label: 'Hàng hóa', value: escapeHtml(row.hangHoa || '—') },
+        { label: 'Trọng lượng / Loại cont', value: escapeHtml([row.trongLuong ? `${row.trongLuong}T` : '', row.loaiCont].filter(Boolean).join(' • ') || '—') },
+        { label: 'Nơi lấy rỗng', value: escapeHtml(formatEmptyPickup(row)) },
+        { label: 'Cảng đi', value: escapeHtml(row.cangDi || '—') },
+        { label: 'Số Cont', value: `<span class="mono">${escapeHtml(row.soCont || '—')}</span>` },
+        { label: 'Số Seal', value: `<span class="mono">${escapeHtml(row.soSeal || '—')}</span>` },
+        { label: 'Đơn vị vận chuyển', value: escapeHtml(row.donViVc || '—') },
+        {
+          label: 'Biển số xe',
+          value: row.bienSoXe
+            ? `<span class="plate-badge mono">${escapeHtml(row.bienSoXe)}</span>`
+            : '<span class="no-plate-badge">Chưa điều xe</span>'
+        },
+        { label: 'Tên tài xế', value: escapeHtml(row.tenTaiXe || 'Chưa có thông tin') },
+        { label: 'Số điện thoại', value: phoneHtml },
+        { label: 'CCCD', value: `<span class="mono">${escapeHtml(row.cccd || '—')}</span>` },
+        { label: 'GPLX', value: `<span class="mono">${escapeHtml(row.gplx || '—')}</span>` }
+      ];
+
+      document.getElementById('modalBody').innerHTML = fields.map((f) => `
+        <div class="detail-item${f.full ? ' full' : ''}">
+          <div class="detail-label">${f.label}</div>
+          <div class="detail-value">${f.value}</div>
+        </div>
+      `).join('');
+
+      const copyBtn = document.getElementById('modalCopyBtn');
+      copyBtn.onclick = () => copyRow(rowIndex, copyBtn);
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function renderExpandableCell(value) {
+      const safe = escapeHtml(value);
+      if ((value || '').length >= 26) {
+        return `<td class="truncate-cell" title="${safe}">${safe}</td>`;
+      }
+      return `<td>${safe}</td>`;
+    }
+
+    function renderMobileCards(rows) {
+      const container = document.getElementById('mobileCards');
+      if (!rows.length) {
+        container.innerHTML = '<div class="m-card" style="text-align:center;color:var(--text-muted);">Không có cont hàng xuất phù hợp.</div>';
+        return;
+      }
+
+      container.innerHTML = rows.map((row, idx) => {
+        const cardClass = row.bienSoXe ? 'm-card has-truck' : 'm-card no-truck';
+        const contTag = `<span class="m-tag cont mono"><span class="m-tag-label">Cont</span> ${escapeHtml(row.soCont || 'Chưa có')}</span>`;
+        const truckTag = row.bienSoXe
+          ? `<span class="m-tag assigned mono"><span class="m-tag-label">Xe</span> ${escapeHtml(row.bienSoXe)}</span>`
+          : `<span class="m-tag unassigned"><span class="m-tag-label">Xe</span> Chưa điều xe</span>`;
+        const pickup = formatEmptyPickup(row);
+
+        return `
+          <div class="${cardClass}" onclick="openDetailModal(${idx})">
+            <div class="m-card-top">
+              <div class="m-card-meta">
+                <span class="chuhang-badge ${escapeHtml(row.chuHang)}">${escapeHtml(row.chuHang)}</span>
+                <span class="mono">${escapeHtml(formatYmdToShort(row.ngayTraHang))}</span>
+                ${row.chuyenTau ? `<span>• ${escapeHtml(row.chuyenTau)}</span>` : ''}
+                ${pickup !== '—' ? `<span>• ${escapeHtml(pickup)}</span>` : ''}
+              </div>
+              <button type="button" class="copy-btn" onclick="event.stopPropagation(); copyRow(${idx}, this)">📋 Copy</button>
+            </div>
+            <div class="m-card-kho">${escapeHtml(formatCustomerWarehouse(row))}</div>
+            <div class="m-card-tags">
+              ${contTag}
+              ${truckTag}
+            </div>
+            <div class="m-card-sub">
+              <span>${escapeHtml(row.hangHoa || '—')}${row.trongLuong ? ` (${escapeHtml(row.trongLuong)}T)` : ''}</span>
+              <span>${escapeHtml(row.tenTaiXe || '')}${row.donViVc ? ` • ${escapeHtml(row.donViVc)}` : ''}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTable(rows) {
+      renderMobileCards(rows);
+      const tbody = document.getElementById('tableBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="15" class="empty-row">Không có cont hàng xuất phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((row, idx) => {
+        const rowClass = row.bienSoXe ? 'has-truck' : 'no-truck';
+        const plateHtml = row.bienSoXe
+          ? `<span class="plate-badge mono">${escapeHtml(row.bienSoXe)}</span>`
+          : `<span class="no-plate-badge">Chưa điều xe</span>`;
+        const pickupText = formatEmptyPickup(row);
+        const pickupHtml = pickupText !== '—'
+          ? `<span class="empty-badge">${escapeHtml(pickupText)}</span>`
+          : '—';
+
+        return `
+          <tr class="${rowClass}" onclick="openDetailModal(${idx})">
+            <td style="text-align: center;">
+              <button type="button" class="copy-btn" onclick="event.stopPropagation(); copyRow(${idx}, this)">📋 Copy</button>
+            </td>
+            <td class="mono" title="${escapeHtml(row.ngayTraHang)}">${escapeHtml(formatYmdToShort(row.ngayTraHang))}</td>
+            <td style="text-align: center;"><span class="chuhang-badge ${escapeHtml(row.chuHang)}">${escapeHtml(row.chuHang)}</span></td>
+            <td class="mono" title="${escapeHtml(row.tau)}">${escapeHtml(row.chuyenTau)}</td>
+            ${renderExpandableCell(formatCustomerWarehouse(row))}
+            ${renderExpandableCell(row.diaChi)}
+            <td>${escapeHtml(row.hangHoa)}</td>
+            <td class="mono" style="text-align: right;">${escapeHtml(row.trongLuong)}</td>
+            <td>${pickupHtml}</td>
+            <td class="mono">${escapeHtml(row.soCont)}</td>
+            <td class="mono">${escapeHtml(row.soSeal)}</td>
+            <td>${escapeHtml(row.donViVc)}</td>
+            <td>${plateHtml}</td>
+            <td>${escapeHtml(row.tenTaiXe)}</td>
+            <td class="mono">${escapeHtml(row.soDienThoai)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterTable() {
+      const dateVal = document.getElementById('dateFilter').value.trim();
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      // Filter by date + search first so owner pill counts reflect the chosen day & keyword
+      const baseFiltered = allRows.filter((row) => {
+        if (dateVal && row.ngayTraHang !== dateVal) return false;
+        if (onlyNoTruck && row.bienSoXe) return false;
+        if (keyword) {
+          const haystack = [
+            row.chuHang,
+            row.ngayTraHang,
+            row.tau,
+            row.chuyenTau,
+            row.khachHang,
+            row.khoTra,
+            row.diaChi,
+            row.lienHe,
+            row.hangHoa,
+            row.trongLuong,
+            row.noiLayCont,
+            row.soCont,
+            row.soSeal,
+            row.donViVc,
+            row.bienSoXe,
+            row.tenTaiXe,
+            row.soDienThoai,
+            row.cccd,
+            row.gplx
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      syncOwnerButtons(baseFiltered);
+
+      currentFilteredRows = baseFiltered.filter((row) => {
+        if (selectedOwner !== 'ALL' && row.chuHang !== selectedOwner) return false;
+        return true;
+      });
+
+      syncQuickChips();
+      updateSummaryAndTitle(currentFilteredRows);
+      renderTable(currentFilteredRows);
+    }
+
+    document.getElementById('ownerBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.owner-btn');
+      if (!btn) return;
+      const clicked = btn.dataset.owner;
+      selectedOwner = selectedOwner === clicked && clicked !== 'ALL' ? 'ALL' : clicked;
+      filterTable();
+    });
+
+    document.getElementById('onlyNoTruckBtn').addEventListener('click', () => {
+      onlyNoTruck = !onlyNoTruck;
+      filterTable();
+    });
+
+    document.getElementById('chipAllDays').addEventListener('click', () => {
+      document.getElementById('dateFilter').value = '';
+      filterTable();
+    });
+    document.getElementById('chipYesterday').addEventListener('click', () => {
+      document.getElementById('dateFilter').value = getQuickDates().yesterdayYmd;
+      filterTable();
+    });
+    document.getElementById('chipToday').addEventListener('click', () => {
+      document.getElementById('dateFilter').value = getQuickDates().todayYmd;
+      filterTable();
+    });
+    document.getElementById('chipTomorrow').addEventListener('click', () => {
+      document.getElementById('dateFilter').value = getQuickDates().tomorrowYmd;
+      filterTable();
+    });
+    document.getElementById('chipDayAfter').addEventListener('click', () => {
+      document.getElementById('dateFilter').value = getQuickDates().dayAfterYmd;
+      filterTable();
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('modalFooterCloseBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') closeDetailModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDetailModal();
+    });
+
+    document.getElementById('dateFilter').addEventListener('change', filterTable);
+    document.getElementById('searchInput').addEventListener('input', filterTable);
+    document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
+
+    loadData(false);
+  </script>
+</body>
+</html>
