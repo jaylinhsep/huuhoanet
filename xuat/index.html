@@ -29,7 +29,7 @@
     body {
       font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       margin: 0;
-      padding: 20px;
+      padding: 20px 20px 80px;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.45;
@@ -780,14 +780,90 @@
       flex-wrap: wrap;
     }
 
+    /* Sticky bottom-right 20'/40' quick filter */
+    .floating-cont-filter {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+    }
+
+    .floating-cont-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      padding: 0 6px 0 8px;
+      user-select: none;
+    }
+
+    .cont-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: none;
+      background: #f1f5f9;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cont-chip-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .cont-chip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
+    }
+
+    .cont-chip-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.08);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cont-chip-btn.active .cont-chip-count {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
     @media (max-width: 768px) {
-      body { padding: 10px; }
+      body { padding: 10px 10px 84px; }
       .header-card { padding: 14px; }
       h2#pageTitle { font-size: 15px; }
       .search-wrap { max-width: 100%; }
       .modal-body { grid-template-columns: 1fr; }
       .table-card { display: none !important; }
       .mobile-cards.has-data { display: flex; }
+      .floating-cont-filter {
+        right: 12px;
+        bottom: 12px;
+      }
+      .floating-cont-label {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -898,6 +974,19 @@
     <div class="mobile-cards" id="mobileCards"></div>
   </div>
 
+  <div class="floating-cont-filter" id="contSizeBar" role="group" aria-label="Lọc nhanh loại container">
+    <span class="floating-cont-label">Cont</span>
+    <button type="button" class="cont-chip-btn active" data-size="ALL">
+      Tất cả <span class="cont-chip-count" id="sizeCount-ALL">0</span>
+    </button>
+    <button type="button" class="cont-chip-btn" data-size="20'">
+      20' <span class="cont-chip-count" id="sizeCount-20">0</span>
+    </button>
+    <button type="button" class="cont-chip-btn" data-size="40'">
+      40' <span class="cont-chip-count" id="sizeCount-40">0</span>
+    </button>
+  </div>
+
   <div class="modal-backdrop" id="detailModal" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-header">
@@ -922,6 +1011,7 @@
     let allRows = [];
     let currentFilteredRows = [];
     let selectedOwner = 'ALL';
+    let selectedContSize = 'ALL';
     let onlyNoTruck = false;
     let initialDateApplied = false;
 
@@ -1003,6 +1093,34 @@
       });
     }
 
+    function getContSize(row) {
+      const raw = String(row.loaiCont || '').trim();
+      if (raw.includes('20')) return "20'";
+      if (raw.includes('40')) return "40'";
+      const pickup = String(row.noiLayCont || '');
+      if (pickup.includes('20')) return "20'";
+      if (pickup.includes('40')) return "40'";
+      return '';
+    }
+
+    function syncContSizeButtons(rowsForSizeCounts) {
+      let c20 = 0;
+      let c40 = 0;
+      for (const r of rowsForSizeCounts) {
+        const size = getContSize(r);
+        if (size === "20'") c20++;
+        else if (size === "40'") c40++;
+      }
+
+      document.getElementById('sizeCount-ALL').textContent = rowsForSizeCounts.length;
+      document.getElementById('sizeCount-20').textContent = c20;
+      document.getElementById('sizeCount-40').textContent = c40;
+
+      document.querySelectorAll('#contSizeBar .cont-chip-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.size === selectedContSize);
+      });
+    }
+
     function updateSummaryAndTitle(rows) {
       const dateVal = document.getElementById('dateFilter').value.trim();
       const { yesterdayYmd, todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
@@ -1027,8 +1145,9 @@
       else if (dateVal) dateLabel = `ngày ${formatYmdToDmy(dateVal)}`;
 
       const ownerText = selectedOwner === 'ALL' ? 'TẤT CẢ CHỦ HÀNG' : selectedOwner;
+      const sizeText = selectedContSize === 'ALL' ? '' : ` • Cont ${selectedContSize}`;
       document.getElementById('pageTitle').textContent =
-        `KẾ HOẠCH HÀNG XUẤT (${ownerText}) ${dateLabel}: ${rows.length} CONT (${noTruckCount} chưa điều xe)`;
+        `KẾ HOẠCH HÀNG XUẤT (${ownerText}${sizeText}) ${dateLabel}: ${rows.length} CONT (${noTruckCount} chưa điều xe)`;
     }
 
     async function fetchFromAvailableWorker(forceRefresh) {
@@ -1295,7 +1414,7 @@
       const dateVal = document.getElementById('dateFilter').value.trim();
       const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
 
-      // Filter by date + search first so owner pill counts reflect the chosen day & keyword
+      // Filter by date, truck status, and search keyword
       const baseFiltered = allRows.filter((row) => {
         if (dateVal && row.ngayTraHang !== dateVal) return false;
         if (onlyNoTruck && row.bienSoXe) return false;
@@ -1311,6 +1430,7 @@
             row.lienHe,
             row.hangHoa,
             row.trongLuong,
+            row.loaiCont,
             row.noiLayCont,
             row.soCont,
             row.soSeal,
@@ -1326,10 +1446,19 @@
         return true;
       });
 
-      syncOwnerButtons(baseFiltered);
+      const baseForOwners = selectedContSize === 'ALL'
+        ? baseFiltered
+        : baseFiltered.filter((row) => getContSize(row) === selectedContSize);
+      syncOwnerButtons(baseForOwners);
+
+      const baseForSizes = selectedOwner === 'ALL'
+        ? baseFiltered
+        : baseFiltered.filter((row) => row.chuHang === selectedOwner);
+      syncContSizeButtons(baseForSizes);
 
       currentFilteredRows = baseFiltered.filter((row) => {
         if (selectedOwner !== 'ALL' && row.chuHang !== selectedOwner) return false;
+        if (selectedContSize !== 'ALL' && getContSize(row) !== selectedContSize) return false;
         return true;
       });
 
@@ -1343,6 +1472,14 @@
       if (!btn) return;
       const clicked = btn.dataset.owner;
       selectedOwner = selectedOwner === clicked && clicked !== 'ALL' ? 'ALL' : clicked;
+      filterTable();
+    });
+
+    document.getElementById('contSizeBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cont-chip-btn');
+      if (!btn) return;
+      const clicked = btn.dataset.size;
+      selectedContSize = selectedContSize === clicked && clicked !== 'ALL' ? 'ALL' : clicked;
       filterTable();
     });
 
