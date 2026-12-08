@@ -1,24 +1,20 @@
 /**
- * Cloudflare Worker: Vietsun TMS Proxy & Edge Cache
+ * Cloudflare Worker: Vietsun TMS - Hàng Xuất (Export Only)
  * - Hides origin API (vsho.vietsunlogistics.com) on server-side
  * - Merges driver/vendor info (name, phone, cccd, gplx, vendor) from vietsun.site
- * - Backward-compatible with huuhoa.net/vsv (?chuhang=VSV -> 30 days, N & X)
- * - Supports Export mode (?mode=xuat):
- *   - Only Export containers (xuatNhapPo === 'X')
- *   - 4 days in UTC+7: yesterday (D-1), today (D), tomorrow (D+1), day after tomorrow (D+2)
- *   - Supports multi-owner filtering: LOG, PTTT, CSS, VSV, VSDAD, DPT, CANGNAMHAI (or ALL)
+ * - Filters strictly Export containers (xuatNhapPo === 'X')
+ * - 4 days in UTC+7: Yesterday (D-1), Today (D), Tomorrow (D+1), Day After (D+2)
+ * - Owners: LOG, PTTT, CSS, VSV, VSDAD, DPT, CANGNAMHAI (optional ?chuhang=...)
  * - Caches on Cloudflare Edge for 60s (bypass with ?refresh=1)
- * - Enables CORS (*)
+ * - Enables CORS (*) for Cloudflare Pages / VPS frontend (huuhoa.net/xuat)
  */
 
 const DEFAULT_ORIGIN_API = 'https://vsho.vietsunlogistics.com/return_json.php';
 const DEFAULT_DRIVERS_API = 'https://vietsun.site/api/index.php?route=drivers';
 const CACHE_TTL_SECONDS = 60;
-const DEFAULT_DAYS_BACK = 27;
-const DEFAULT_DAYS_FORWARD = 2;
-const XUAT_DAYS_BACK = 1;
-const XUAT_DAYS_FORWARD = 2;
-const DEFAULT_XUAT_OWNERS = ['LOG', 'PTTT', 'CSS', 'VSV', 'VSDAD', 'DPT', 'CANGNAMHAI'];
+const DAYS_BACK = 1; // Hôm qua (D-1)
+const DAYS_FORWARD = 2; // Ngày mai (D+1), Ngày kia (D+2)
+const EXPORT_OWNERS = ['LOG', 'PTTT', 'CSS', 'VSV', 'VSDAD', 'DPT', 'CANGNAMHAI'];
 
 function getVnDate(offsetDays = 0) {
   const now = new Date();
@@ -51,18 +47,15 @@ function normalizePlate(plate) {
   return String(plate || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
 }
 
-function decodeHtmlEntities(str) {
+function cleanText(str) {
   return String(str || '')
     .replace(/&#39;/g, "'")
     .replace(/&apos;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
-}
-
-function cleanText(str) {
-  return decodeHtmlEntities(str).trim();
+    .replace(/&amp;/g, '&')
+    .trim();
 }
 
 function buildDriverMap(driversJson) {
@@ -87,11 +80,20 @@ function buildDriverMap(driversJson) {
   return map;
 }
 
-function clampInt(val, min, max, fallback) {
-  if (val === null || val === undefined || val === '') return fallback;
-  const parsed = Number.parseInt(val, 10);
-  if (Number.isNaN(parsed)) return fallback;
-  return Math.max(min, Math.min(max, parsed));
+function parseOwners(rawChuhang) {
+  const cleaned = String(rawChuhang || '').trim().toUpperCase();
+  if (!cleaned || cleaned === 'ALL') {
+    return [...EXPORT_OWNERS];
+  }
+  const list = Array.from(
+    new Set(
+      cleaned
+        .split(',')
+        .map((s) => s.trim().toUpperCase())
+        .filter(Boolean)
+    )
+  );
+  return list.length ? list : [...EXPORT_OWNERS];
 }
 
 function corsHeaders(extra = {}) {
@@ -110,59 +112,14 @@ export default {
     }
 
     const url = new URL(request.url);
-    const mode = (url.searchParams.get('mode') || '').trim().toLowerCase();
-    const isXuatMode = mode === 'xuat';
     const bypassCache = url.searchParams.get('refresh') === '1';
+    const ownerList = parseOwners(url.searchParams.get('chuhang'));
+    const ownerSet = new Set(ownerList);
+    const ownerLabel = ownerList.join(',');
 
-    const rawChuhang = (url.searchParams.get('chuhang') || '').trim().toUpperCase();
-    let ownerList = [];
-    let allowAllOwners = false;
-
-    if (!rawChuhang) {
-      ownerList = isXuatMode ? [...DEFAULT_XUAT_OWNERS] : ['VSV'];
-    } else if (rawChuhang === 'ALL') {
-      allowAllOwners = true;
-      ownerList = ['ALL'];
-    } else {
-      ownerList = Array.from(
-        new Set(
-          rawChuhang
-            .split(',')
-            .map((s) => s.trim().toUpperCase())
-            .filter(Boolean)
-        )
-      );
-      if (ownerList.length === 0) {
-        ownerList = isXuatMode ? [...DEFAULT_XUAT_OWNERS] : ['VSV'];
-      }
-    }
-
-    const ownerSet = allowAllOwners ? null : new Set(ownerList);
-    const ownerLabel = allowAllOwners ? 'ALL' : ownerList.join(',');
-
-    const rawDir = (url.searchParams.get('xuatnhap') || url.searchParams.get('dir') || '').trim().toUpperCase();
-    const directionFilter = rawDir === 'X' || rawDir === 'N' ? rawDir : isXuatMode ? 'X' : '';
-
-    const daysBack = clampInt(
-      url.searchParams.get('daysBack'),
-      0,
-      60,
-      isXuatMode ? XUAT_DAYS_BACK : DEFAULT_DAYS_BACK
-    );
-    const daysForward = clampInt(
-      url.searchParams.get('daysForward'),
-      0,
-      14,
-      isXuatMode ? XUAT_DAYS_FORWARD : DEFAULT_DAYS_FORWARD
-    );
-
-    // Build canonical cache key covering all filter params
+    // Canonical cache key per chuhang filter
     const cacheUrl = new URL(url.origin + url.pathname);
-    cacheUrl.searchParams.set('mode', isXuatMode ? 'xuat' : 'default');
     cacheUrl.searchParams.set('chuhang', ownerLabel);
-    cacheUrl.searchParams.set('xuatnhap', directionFilter || 'ALL');
-    cacheUrl.searchParams.set('daysBack', String(daysBack));
-    cacheUrl.searchParams.set('daysForward', String(daysForward));
     const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
     const cache = caches.default;
 
@@ -177,10 +134,11 @@ export default {
       const originBase = (env && env.ORIGIN_API_BASE) || DEFAULT_ORIGIN_API;
       const driversUrl = (env && env.DRIVERS_API_URL) || DEFAULT_DRIVERS_API;
 
+      // Target 4 days: Yesterday (D-1), Today (D), Tomorrow (D+1), Day After (D+2)
       const targetDates = new Set();
       const periodSet = new Set();
 
-      for (let offset = -daysBack; offset <= daysForward; offset++) {
+      for (let offset = -DAYS_BACK; offset <= DAYS_FORWARD; offset++) {
         const d = getVnDate(offset);
         targetDates.add(formatYmdUtc(d));
         periodSet.add(getPeriodParam(d));
@@ -219,11 +177,12 @@ export default {
         for (const item of arr) {
           if (!item) continue;
 
-          const owner = String(item.chuHangPo || '').trim().toUpperCase();
-          if (ownerSet && !ownerSet.has(owner)) continue;
-
+          // Only Export containers (X)
           const dir = String(item.xuatNhapPo || '').trim().toUpperCase();
-          if (directionFilter && dir !== directionFilter) continue;
+          if (dir !== 'X') continue;
+
+          const owner = String(item.chuHangPo || '').trim().toUpperCase();
+          if (!ownerSet.has(owner)) continue;
 
           const ngay = String(item.ngayTraHang || '').trim();
           if (!targetDates.has(ngay)) continue;
@@ -235,7 +194,7 @@ export default {
         }
       }
 
-      const ownerRank = new Map(DEFAULT_XUAT_OWNERS.map((o, idx) => [o, idx]));
+      const ownerRank = new Map(EXPORT_OWNERS.map((o, idx) => [o, idx]));
 
       const rows = Array.from(mergedById.values()).map((item) => {
         const owner = String(item.chuHangPo || '').trim().toUpperCase();
@@ -252,7 +211,7 @@ export default {
           idPo: String(item.idPo || '').trim(),
           chuHang: owner,
           ngayTraHang: String(item.ngayTraHang || '').trim(),
-          nhapXuat: String(item.xuatNhapPo || '').trim().toUpperCase(),
+          nhapXuat: 'X',
           tau: cleanText(item.tauPo),
           chuyenTau: cleanText(item.chuyenPo),
           khachHang,
@@ -283,28 +242,20 @@ export default {
         if (a.ngayTraHang !== b.ngayTraHang) {
           return a.ngayTraHang.localeCompare(b.ngayTraHang);
         }
-        const rankDir = (v) => (v === 'N' ? 0 : v === 'X' ? 1 : 2);
-        const ra = rankDir(a.nhapXuat);
-        const rb = rankDir(b.nhapXuat);
-        if (ra !== rb) return ra - rb;
-
         const oa = ownerRank.has(a.chuHang) ? ownerRank.get(a.chuHang) : 999;
         const ob = ownerRank.has(b.chuHang) ? ownerRank.get(b.chuHang) : 999;
         if (oa !== ob) return oa - ob;
         if (a.chuHang !== b.chuHang) return a.chuHang.localeCompare(b.chuHang);
-
-        if (a.chuyenTau !== b.chuyenTau) {
-          return a.chuyenTau.localeCompare(b.chuyenTau);
-        }
+        if (a.chuyenTau !== b.chuyenTau) return a.chuyenTau.localeCompare(b.chuyenTau);
         return a.khoTra.localeCompare(b.khoTra, 'vi');
       });
 
       const payload = JSON.stringify({
         ok: true,
-        mode: isXuatMode ? 'xuat' : 'default',
+        mode: 'xuat',
         chuhang: ownerLabel,
-        owners: allowAllOwners ? [] : ownerList,
-        xuatnhap: directionFilter || 'ALL',
+        owners: ownerList,
+        xuatnhap: 'X',
         dates: Array.from(targetDates).sort(),
         count: rows.length,
         updatedAt: new Date().toISOString(),

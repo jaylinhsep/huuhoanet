@@ -1,6 +1,9 @@
-# huuhoanet
+# huuhoanet - Kế Hoạch Hàng Xuất (Cloudflare Worker & Pages)
 
-- `worker.js`: Cloudflare Worker proxy cho hệ thống TMS Vietsun (`vsho.vietsunlogistics.com` + `vietsun.site/api/index.php?route=drivers`), hỗ trợ:
-  - Giữ nguyên luồng mặc định cho `huuhoa.net/vsv` (`?chuhang=VSV`)
-  - Luồng hàng xuất `/?mode=xuat` (`xuatNhapPo = X`, 4 ngày: hôm qua `D-1`, hôm nay `D`, ngày mai `D+1`, ngày kia `D+2`, lọc các chủ hàng `LOG, PTTT, CSS, VSV, VSDAD, DPT, CANGNAMHAI`, ghép thông tin xe/tài xế/CCCD/GPLX).
-- `xuat/index.html`: Trang web tĩnh triển khai tại `huuhoa.net/xuat`.
+Tách riêng hoàn toàn khỏi `track.jaywoodstore.workers.dev` (đang phục vụ `huuhoa.net/vsv`).
+
+- `worker.js`: Cloudflare Worker **chuyên Hàng Xuất (`xuatNhapPo = X`)**:
+  - Lấy dữ liệu 4 ngày theo giờ VN (UTC+7): Hôm qua (`D-1`), Hôm nay (`D`), Ngày mai (`D+1`), Ngày kia (`D+2`).
+  - Lọc các chủ hàng: `LOG`, `PTTT`, `CSS`, `VSV`, `VSDAD`, `DPT`, `CANGNAMHAI`.
+  - Ghép thông tin xe/tài xế (`tenTaiXe`, `soDienThoai`, `cccd`, `gplx`, `donViVc`) từ `vietsun.site/api/index.php?route=drivers`.
+- `xuat/index.html`: Giao diện web Hàng Xuất cho `huuhoa.net/xuat` hoặc Cloudflare Pages (Output directory: `xuat`).
