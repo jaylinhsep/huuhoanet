@@ -917,10 +917,7 @@
 
   <script>
     const OWNER_LIST = ['LOG', 'PTTT', 'CSS', 'VSV', 'VSDAD', 'DPT', 'CANGNAMHAI'];
-    const WORKER_ENDPOINTS = [
-      'https://huuhoanet.jaywoodstore.workers.dev/',
-      'https://xuat.jaywoodstore.workers.dev/'
-    ];
+    const WORKER_API_URL = 'https://huuhoanet.jaywoodstore.workers.dev/';
 
     let allRows = [];
     let currentFilteredRows = [];
@@ -1036,27 +1033,14 @@
 
     async function fetchFromAvailableWorker(forceRefresh) {
       const params = new URLSearchParams(window.location.search);
-      const customApi = params.get('api');
-      const candidates = customApi ? [customApi] : WORKER_ENDPOINTS;
-
-      let lastErr = null;
-      for (const base of candidates) {
-        try {
-          const sep = base.includes('?') ? '&' : '?';
-          const endpoint = forceRefresh ? `${base}${sep}refresh=1` : base;
-          const res = await fetch(endpoint, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          if (!data.ok) throw new Error(data.error || 'Lỗi API');
-          if (!customApi && data.mode !== 'xuat') {
-            throw new Error('Worker chưa cập nhật mode=xuat');
-          }
-          return data;
-        } catch (err) {
-          lastErr = err;
-        }
-      }
-      throw lastErr || new Error('Không thể kết nối Worker API');
+      const endpointBase = params.get('api') || WORKER_API_URL;
+      const sep = endpointBase.includes('?') ? '&' : '?';
+      const endpoint = forceRefresh ? `${endpointBase}${sep}refresh=1` : endpointBase;
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Lỗi API');
+      return data;
     }
 
     async function loadData(forceRefresh = false) {
