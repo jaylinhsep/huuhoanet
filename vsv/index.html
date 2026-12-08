@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kế hoạch trucking VSV | huuhoa.net</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-subtle: #edf1f7;
+      --ink: #0c1b2e;
+      --muted: #4b5c73;
+      --border: #d8e0ea;
+      --border-strong: #bac6d6;
+      --accent: #0d47a1;
+      --accent-hover: #083378;
+      --accent-soft: #e8f0fe;
+      --ok-bg: #eefaf3;
+      --ok-hover: #dff5e8;
+      --ok-bar: #16a34a;
+      --ok-text: #0b6e42;
+      --warn-bg: #fff7ed;
+      --warn-hover: #ffedd5;
+      --warn-bar: #ea580c;
+      --warn-text: #b24a08;
+
+      --text-heading: 1.125rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 84px;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      font-size: var(--text-body);
+      line-height: 1.45;
+      color: var(--ink);
+      background-color: var(--bg);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+      font-size: var(--text-sm);
+    }
+
+    /* Top Header */
+    .top-nav {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-nav-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1875rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      white-space: nowrap;
+    }
+
+    .nav-link {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      transition: color 160ms var(--ease-out);
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--accent);
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .refresh-btn:hover {
+      background-color: var(--surface-subtle);
+      border-color: var(--ink);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 16px 0;
+    }
+
+    .workspace > * {
+      min-width: 0;
+    }
+
+    .command-bar {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px 16px;
+      margin-bottom: 16px;
+    }
+
+    .command-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1#pageTitle {
+      margin: 0 0 4px;
+      font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .subtitle-line {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .summary-item strong {
+      font-size: var(--text-heading);
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .summary-item.ok strong {
+      color: var(--ok-text);
+    }
+
+    .summary-item.xuat strong {
+      color: var(--accent);
+    }
+
+    .summary-sep {
+      width: 1px;
+      height: 18px;
+      background-color: var(--border);
+    }
+
+    .unassigned-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #fdba74;
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .unassigned-switch:hover {
+      background-color: var(--warn-hover);
+    }
+
+    .unassigned-switch.active {
+      background-color: var(--warn-bar);
+      border-color: var(--warn-bar);
+      color: #ffffff;
+    }
+
+    /* Filter Row */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .segmented-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .segmented input[type='radio'] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .segmented label:hover {
+      color: var(--ink);
+    }
+
+    .segmented input[type='radio']:checked + label {
+      background-color: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(12, 27, 46, 0.08);
+    }
+
+    .seg-count {
+      font-weight: 700;
+      color: inherit;
+      opacity: 0.78;
+    }
+
+    #dateFilter {
+      padding: 7px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      background-color: var(--surface);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 150ms var(--ease-out);
+    }
+
+    #dateFilter:focus,
+    #searchInput:focus {
+      border-color: var(--accent);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 400px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      outline: none;
+      background-color: var(--surface);
+      color: var(--ink);
+      transition: border-color 150ms var(--ease-out);
+    }
+
+    #loading {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      font-size: var(--text-body);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .error-box {
+      text-align: center;
+      color: #991b1b;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+
+    /* Data Table */
+    .table-surface {
+      width: 100%;
+      max-width: 100%;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      max-height: calc(100vh - 250px);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1020px;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: #0c1b2e;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: var(--text-sm);
+      text-align: left;
+      padding: 10px 7px;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    thead th.center { text-align: center; }
+    thead th.right { text-align: right; }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody td {
+      padding: 8px 7px;
+      border-bottom: 1px solid #eef2f6;
+      vertical-align: middle;
+      white-space: nowrap;
+      color: var(--ink);
+      transition: background-color 140ms var(--ease-out);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.has-truck td {
+      background-color: var(--ok-bg);
+    }
+
+    tbody tr.has-truck td:first-child {
+      box-shadow: inset 3px 0 0 var(--ok-bar);
+    }
+
+    tbody tr.has-truck:hover td {
+      background-color: var(--ok-hover);
+    }
+
+    tbody tr.no-truck td {
+      background-color: var(--warn-bg);
+    }
+
+    tbody tr.no-truck td:first-child {
+      box-shadow: inset 3px 0 0 var(--warn-bar);
+    }
+
+    tbody tr.no-truck:hover td {
+      background-color: var(--warn-hover);
+    }
+
+    .dir-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+    }
+
+    .dir-cell.n {
+      background-color: #dcfce7;
+      color: var(--ok-text);
+    }
+
+    .dir-cell.x {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-cell {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: var(--text-sm);
+      white-space: nowrap;
+    }
+
+    .status-cell.ok {
+      background-color: #dcfce7;
+      color: var(--ok-text);
+    }
+
+    .status-cell.warn {
+      background-color: #ffedd5;
+      color: var(--warn-text);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .copy-btn:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-btn.copied {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-bar);
+      color: var(--ok-text);
+    }
+
+    .truncate-cell {
+      max-width: 155px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--accent);
+    }
+
+    .compact-cell {
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .driver-cell {
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: var(--text-body);
+    }
+
+    /* Sticky bottom-right Nhập / Xuất quick filter */
+    .floating-dir-filter {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 26px rgba(12, 27, 46, 0.18);
+    }
+
+    .floating-dir-filter input[type='radio'] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .floating-dir-filter label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .floating-dir-filter label:hover {
+      color: var(--ink);
+    }
+
+    .floating-dir-filter input[type='radio']:checked + label {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Mobile Card View */
+    .mobile-cards {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .m-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out);
+    }
+
+    .m-card:active {
+      transform: scale(0.99);
+    }
+
+    .m-card.has-truck {
+      background-color: var(--ok-bg);
+      border-color: #bbf7d0;
+      border-left: 4px solid var(--ok-bar);
+    }
+
+    .m-card.no-truck {
+      background-color: var(--warn-bg);
+      border-color: #fed7aa;
+      border-left: 4px solid var(--warn-bar);
+    }
+
+    .m-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .m-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: var(--text-sm);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .m-card-kho {
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .m-card-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: var(--text-sm);
+    }
+
+    .m-card-sub {
+      font-size: var(--text-sm);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(12, 27, 46, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      background-color: var(--surface);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 44px rgba(12, 27, 46, 0.24);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background-color: #0c1b2e;
+      color: #f8fafc;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: var(--text-heading);
+      font-weight: 700;
+    }
+
+    .modal-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: var(--text-body);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+
+    .detail-item {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    .detail-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .detail-value {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .detail-value a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .modal-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .modal-btn.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .modal-btn.primary.copied {
+      background-color: var(--ok-bar);
+      border-color: var(--ok-bar);
+    }
+
+    @media (max-width: 768px) {
+      .top-nav-inner {
+        padding: 10px 14px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .workspace {
+        padding: 14px 12px 0;
+      }
+      .command-bar {
+        padding: 14px;
+      }
+      .summary-strip {
+        gap: 10px;
+      }
+      .summary-sep.hide-mobile {
+        display: none;
+      }
+      .segmented-scroll {
+        width: 100%;
+        overflow-x: visible;
+      }
+      .segmented {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        white-space: normal;
+        gap: 2px;
+      }
+      .segmented label {
+        padding: 6px 9px;
+      }
+      .search-wrap {
+        max-width: 100%;
+      }
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+      .table-surface {
+        display: none !important;
+      }
+      .mobile-cards.has-data {
+        display: flex;
+      }
+      .floating-dir-filter {
+        right: 12px;
+        bottom: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <a href="../" class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0d47a1" />
+          <path d="M7 11h18v10H7z" stroke="#ffffff" stroke-width="2" />
+          <path d="M12 11v10M17 11v10M21 15h4" stroke="#93c5fd" stroke-width="1.8" />
+        </svg>
+        <span>huuhoa.net</span>
+      </a>
+
+      <nav class="nav-right" aria-label="Điều hướng">
+        <div class="nav-links">
+          <a href="../xuat/" class="nav-link">Hàng xuất</a>
+          <a href="./" class="nav-link active">Kế hoạch VSV</a>
+        </div>
+        <button type="button" class="refresh-btn" id="refreshBtn">Làm mới dữ liệu</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="command-bar" aria-label="Bộ lọc và thống kê VSV">
+      <div class="command-head">
+        <div>
+          <h1 id="pageTitle">Kế hoạch trucking VSV</h1>
+          <p class="subtitle-line" id="pageSubtitle">Đang đồng bộ chu kỳ 30 ngày của VSV từ hệ thống TMS...</p>
+        </div>
+
+        <div class="summary-strip" id="statsRow">
+          <div class="summary-item">Tổng: <strong id="statTotal">0</strong></div>
+          <span class="summary-sep" aria-hidden="true"></span>
+          <div class="summary-item ok">Nhập: <strong id="statNhap">0</strong></div>
+          <span class="summary-sep" aria-hidden="true"></span>
+          <div class="summary-item xuat">Xuất: <strong id="statXuat">0</strong></div>
+          <span class="summary-sep hide-mobile" aria-hidden="true"></span>
+          <button type="button" class="unassigned-switch" id="onlyNoTruckBtn" aria-pressed="false">
+            Chưa có xe: <span id="statNoTruck">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <div class="segmented-scroll">
+            <div class="segmented" id="dateChipBar" role="radiogroup" aria-label="Chọn ngày nhanh">
+              <input type="radio" name="dateChip" id="chipAllDays" value="ALL" />
+              <label for="chipAllDays">30 ngày</label>
+
+              <input type="radio" name="dateChip" id="chipToday" value="TODAY" checked />
+              <label for="chipToday">Hôm nay</label>
+
+              <input type="radio" name="dateChip" id="chipTomorrow" value="TOMORROW" />
+              <label for="chipTomorrow">Ngày mai</label>
+
+              <input type="radio" name="dateChip" id="chipDayAfter" value="DAYAFTER" />
+              <label for="chipDayAfter">Ngày mốt</label>
+            </div>
+          </div>
+          <input type="date" id="dateFilter" aria-label="Chọn ngày cụ thể" />
+        </div>
+
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Tìm kho, công ty, số cont, biển số xe, tài xế..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+    </section>
+
+    <div id="loading">Đang tải dữ liệu VSV từ hệ thống TMS, vui lòng đợi...</div>
+    <div id="errorBox" class="error-box" style="display: none;"></div>
+
+    <div class="table-surface" id="tableCard" style="display: none;">
+      <div class="table-wrapper">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th class="center">Copy</th>
+              <th>Ngày</th>
+              <th class="center">N/X</th>
+              <th>Chuyến</th>
+              <th>Kho trả</th>
+              <th>Địa chỉ</th>
+              <th>Hàng hóa</th>
+              <th class="right">TL</th>
+              <th>Số cont</th>
+              <th>Số seal</th>
+              <th>Biển số xe</th>
+              <th>Tên tài xế</th>
+              <th>SĐT</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mobile-cards" id="mobileCards"></div>
+  </main>
+
+  <!-- Sticky bottom-right Nhập / Xuất quick filter -->
+  <div class="floating-dir-filter" id="dirBar" role="radiogroup" aria-label="Lọc nhanh nhập hoặc xuất">
+    <input type="radio" name="dirFilter" id="dir-ALL" value="ALL" checked />
+    <label for="dir-ALL">Tất cả <span class="seg-count" id="dirCount-ALL">0</span></label>
+
+    <input type="radio" name="dirFilter" id="dir-N" value="N" />
+    <label for="dir-N">Nhập <span class="seg-count" id="dirCount-N">0</span></label>
+
+    <input type="radio" name="dirFilter" id="dir-X" value="X" />
+    <label for="dir-X">Xuất <span class="seg-count" id="dirCount-X">0</span></label>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Chi tiết chuyến hàng VSV</h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn primary" id="modalCopyBtn">Sao chép thông tin</button>
+        <button type="button" class="modal-btn" id="modalFooterCloseBtn">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_API_URL = 'https://track.jaywoodstore.workers.dev/?chuhang=VSV';
+
+    let allRows = [];
+    let currentFilteredRows = [];
+    let selectedDir = 'ALL';
+    let onlyNoTruck = false;
+    let initialDateApplied = false;
+
+    function formatDateYMD(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatYmdToDmy(ymd) {
+      const parts = String(ymd || '').split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : ymd;
+    }
+
+    function formatYmdToShort(ymd) {
+      const parts = String(ymd || '').split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : ymd;
+    }
+
+    function getQuickDates() {
+      const today = new Date();
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dayAfter = new Date(today);
+      dayAfter.setDate(dayAfter.getDate() + 2);
+      return {
+        todayYmd: formatDateYMD(today),
+        tomorrowYmd: formatDateYMD(tomorrow),
+        dayAfterYmd: formatDateYMD(dayAfter)
+      };
+    }
+
+    function applyDefaultDateIfNeeded() {
+      if (initialDateApplied) return;
+      initialDateApplied = true;
+      const { todayYmd, tomorrowYmd } = getQuickDates();
+      const hasToday = allRows.some((r) => r.ngayTraHang === todayYmd);
+      document.getElementById('dateFilter').value = hasToday ? todayYmd : tomorrowYmd;
+    }
+
+    function syncQuickChips() {
+      const dateVal = document.getElementById('dateFilter').value.trim();
+      const { todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
+
+      document.getElementById('chipAllDays').checked = dateVal === '';
+      document.getElementById('chipToday').checked = dateVal === todayYmd;
+      document.getElementById('chipTomorrow').checked = dateVal === tomorrowYmd;
+      document.getElementById('chipDayAfter').checked = dateVal === dayAfterYmd;
+    }
+
+    function syncDirButtons(rowsForDirCounts) {
+      let nCount = 0;
+      let xCount = 0;
+      for (const r of rowsForDirCounts) {
+        const dir = String(r.nhapXuat || '').trim().toUpperCase();
+        if (dir === 'N') nCount++;
+        else if (dir === 'X') xCount++;
+      }
+
+      document.getElementById('dirCount-ALL').textContent = rowsForDirCounts.length;
+      document.getElementById('dirCount-N').textContent = nCount;
+      document.getElementById('dirCount-X').textContent = xCount;
+
+      const radio = document.getElementById(`dir-${selectedDir}`);
+      if (radio) radio.checked = true;
+    }
+
+    function updateSummaryAndTitle(rows) {
+      const dateVal = document.getElementById('dateFilter').value.trim();
+      const { todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
+
+      let nhapCount = 0;
+      let xuatCount = 0;
+      let noTruckCount = 0;
+
+      for (const r of rows) {
+        const dir = String(r.nhapXuat || '').trim().toUpperCase();
+        if (dir === 'N') nhapCount++;
+        else if (dir === 'X') xuatCount++;
+        if (!r.bienSoXe) noTruckCount++;
+      }
+
+      document.getElementById('statTotal').textContent = rows.length;
+      document.getElementById('statNhap').textContent = nhapCount;
+      document.getElementById('statXuat').textContent = xuatCount;
+      document.getElementById('statNoTruck').textContent = noTruckCount;
+
+      const noTruckBtn = document.getElementById('onlyNoTruckBtn');
+      noTruckBtn.classList.toggle('active', onlyNoTruck);
+      noTruckBtn.setAttribute('aria-pressed', String(onlyNoTruck));
+
+      let dateLabel = 'chu kỳ 30 ngày';
+      if (dateVal === todayYmd) dateLabel = `hôm nay (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal === tomorrowYmd) dateLabel = `ngày mai (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal === dayAfterYmd) dateLabel = `ngày mốt (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal) dateLabel = `ngày ${formatYmdToDmy(dateVal)}`;
+
+      const dirText = selectedDir === 'N' ? ', chỉ hàng nhập' : selectedDir === 'X' ? ', chỉ hàng xuất' : '';
+      document.getElementById('pageTitle').textContent = 'Kế hoạch trucking VSV';
+      document.getElementById('pageSubtitle').textContent =
+        `Đang xem ${dateLabel}${dirText}: ${nhapCount} chuyến nhập, ${xuatCount} chuyến xuất (${noTruckCount} chưa điều xe)`;
+    }
+
+    async function fetchFromWorker(forceRefresh) {
+      const params = new URLSearchParams(window.location.search);
+      const endpointBase = params.get('api') || WORKER_API_URL;
+      const sep = endpointBase.includes('?') ? '&' : '?';
+      const endpoint = forceRefresh ? `${endpointBase}${sep}refresh=1` : endpointBase;
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Lỗi không xác định');
+      return data;
+    }
+
+    async function loadData(forceRefresh = false) {
+      const loadingEl = document.getElementById('loading');
+      const errorEl = document.getElementById('errorBox');
+      const tableCard = document.getElementById('tableCard');
+      const refreshBtn = document.getElementById('refreshBtn');
+
+      loadingEl.style.display = 'block';
+      loadingEl.textContent = 'Đang tải dữ liệu VSV từ hệ thống TMS, vui lòng đợi...';
+      errorEl.style.display = 'none';
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'Đang tải...';
+
+      try {
+        const data = await fetchFromWorker(forceRefresh);
+        allRows = Array.isArray(data.rows) ? data.rows : [];
+        applyDefaultDateIfNeeded();
+        loadingEl.style.display = 'none';
+        tableCard.style.display = 'block';
+        document.getElementById('mobileCards').classList.add('has-data');
+        filterTable();
+      } catch (err) {
+        loadingEl.style.display = 'none';
+        errorEl.style.display = 'block';
+        errorEl.textContent = `Không thể tải dữ liệu: ${err.message}`;
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = 'Làm mới dữ liệu';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    async function copyRow(rowIndex, btn) {
+      const row = currentFilteredRows[rowIndex];
+      if (!row) return;
+
+      const text = [
+        'THÔNG TIN GIAO HÀNG:',
+        `- Ngày trả hàng: ${row.ngayTraHang}`,
+        `- Chuyến tàu: ${row.chuyenTau}`,
+        `- Kho trả: ${row.khoTra}`,
+        `- Địa chỉ: ${row.diaChi}`,
+        `- Số Cont: ${row.soCont}`,
+        `- Số Seal: ${row.soSeal}`,
+        `- Biển số xe: ${row.bienSoXe || 'Chưa điều xe'}`,
+        `- Tên tài xế: ${row.tenTaiXe || 'Chưa có thông tin'}`,
+        `- Số điện thoại: ${row.soDienThoai || ''}`
+      ].join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      const originalText = btn.textContent;
+      btn.textContent = 'Đã chép';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('copied');
+      }, 1800);
+    }
+
+    function openDetailModal(rowIndex) {
+      const row = currentFilteredRows[rowIndex];
+      if (!row) return;
+
+      const dirUpper = String(row.nhapXuat || '').trim().toUpperCase();
+      const dirLabel = dirUpper === 'X' ? 'XUẤT' : 'NHẬP';
+
+      document.getElementById('modalTitle').textContent = `Chi tiết chuyến hàng VSV (${dirLabel})`;
+
+      const phoneHtml = row.soDienThoai
+        ? `<a href="tel:${escapeHtml(row.soDienThoai)}">${escapeHtml(row.soDienThoai)}</a>`
+        : 'Chưa có';
+
+      const fields = [
+        { label: 'Ngày trả hàng', value: escapeHtml(formatYmdToDmy(row.ngayTraHang)) },
+        { label: 'Chuyến tàu', value: escapeHtml(row.chuyenTau || 'Chưa rõ') },
+        { label: 'Kho trả', value: escapeHtml(row.khoTra || 'Chưa rõ'), full: true },
+        { label: 'Địa chỉ', value: escapeHtml(row.diaChi || 'Chưa rõ'), full: true },
+        { label: 'Hàng hóa', value: escapeHtml(row.hangHoa || 'Chưa rõ') },
+        { label: 'Trọng lượng', value: escapeHtml(row.trongLuong ? `${row.trongLuong}T` : 'Chưa rõ') },
+        { label: 'Số cont', value: escapeHtml(row.soCont || 'Chưa có') },
+        { label: 'Số seal', value: escapeHtml(row.soSeal || 'Chưa có') },
+        {
+          label: 'Biển số xe',
+          value: row.bienSoXe
+            ? `<span class="status-cell ok">${escapeHtml(row.bienSoXe)}</span>`
+            : '<span class="status-cell warn">Chưa điều xe</span>'
+        },
+        { label: 'Tên tài xế', value: escapeHtml(row.tenTaiXe || 'Chưa có thông tin') },
+        { label: 'Số điện thoại', value: phoneHtml, full: true }
+      ];
+
+      document.getElementById('modalBody').innerHTML = fields
+        .map(
+          (f) => `
+          <div class="detail-item${f.full ? ' full' : ''}">
+            <div class="detail-label">${f.label}</div>
+            <div class="detail-value">${f.value}</div>
+          </div>
+        `
+        )
+        .join('');
+
+      const copyBtn = document.getElementById('modalCopyBtn');
+      copyBtn.onclick = () => copyRow(rowIndex, copyBtn);
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function renderExpandableCell(value) {
+      const safe = escapeHtml(value);
+      if ((value || '').length >= 22) {
+        return `<td class="truncate-cell" title="${safe}">${safe}</td>`;
+      }
+      return `<td>${safe}</td>`;
+    }
+
+    function renderMobileCards(rows) {
+      const container = document.getElementById('mobileCards');
+      if (!rows.length) {
+        container.innerHTML =
+          '<div class="m-card" style="text-align:center;color:var(--muted);">Không có dữ liệu phù hợp trong ngày đã chọn.</div>';
+        return;
+      }
+
+      container.innerHTML = rows
+        .map((row, idx) => {
+          const cardClass = row.bienSoXe ? 'm-card has-truck' : 'm-card no-truck';
+          const dirUpper = String(row.nhapXuat || '').trim().toUpperCase();
+          const dirClass = dirUpper === 'X' ? 'x' : 'n';
+          const truckHtml = row.bienSoXe
+            ? `<span class="status-cell ok">${escapeHtml(row.bienSoXe)}</span>`
+            : '<span class="status-cell warn">Chưa điều xe</span>';
+
+          return `
+            <div class="${cardClass}" onclick="openDetailModal(${idx})">
+              <div class="m-card-top">
+                <div class="m-card-meta">
+                  <span class="dir-cell ${dirClass}">${escapeHtml(row.nhapXuat)}</span>
+                  <span>${escapeHtml(formatYmdToShort(row.ngayTraHang))}</span>
+                  ${row.chuyenTau ? `<span>${escapeHtml(row.chuyenTau)}</span>` : ''}
+                </div>
+                <button type="button" class="copy-btn" onclick="event.stopPropagation(); copyRow(${idx}, this)">Sao chép</button>
+              </div>
+              <div class="m-card-kho">${escapeHtml(row.khoTra || 'Chưa có tên kho')}</div>
+              <div class="m-card-line">
+                <span>Cont: <strong>${escapeHtml(row.soCont || 'Chưa có')}</strong></span>
+                ${truckHtml}
+              </div>
+              <div class="m-card-sub">
+                <span>${escapeHtml(row.hangHoa || 'Chưa rõ')}${row.trongLuong ? ` (${escapeHtml(row.trongLuong)}T)` : ''}</span>
+                <span>${escapeHtml(row.tenTaiXe || '')}${row.soDienThoai ? ` / ${escapeHtml(row.soDienThoai)}` : ''}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderTable(rows) {
+      renderMobileCards(rows);
+      const tbody = document.getElementById('tableBody');
+      if (!rows.length) {
+        tbody.innerHTML =
+          '<tr><td colspan="13" class="empty-row">Không có dữ liệu phù hợp trong ngày đã chọn.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((row, idx) => {
+          const rowClass = row.bienSoXe ? 'has-truck' : 'no-truck';
+          const dirUpper = String(row.nhapXuat || '').trim().toUpperCase();
+          const dirClass = dirUpper === 'X' ? 'x' : 'n';
+          const plateHtml = row.bienSoXe
+            ? `<span class="status-cell ok">${escapeHtml(row.bienSoXe)}</span>`
+            : '<span class="status-cell warn">Chưa điều xe</span>';
+
+          return `
+            <tr class="${rowClass}" onclick="openDetailModal(${idx})">
+              <td style="text-align: center;">
+                <button type="button" class="copy-btn" onclick="event.stopPropagation(); copyRow(${idx}, this)">Copy</button>
+              </td>
+              <td title="${escapeHtml(row.ngayTraHang)}">${escapeHtml(formatYmdToShort(row.ngayTraHang))}</td>
+              <td style="text-align: center;"><span class="dir-cell ${dirClass}">${escapeHtml(row.nhapXuat)}</span></td>
+              <td>${escapeHtml(row.chuyenTau)}</td>
+              ${renderExpandableCell(row.khoTra)}
+              ${renderExpandableCell(row.diaChi)}
+              <td class="compact-cell" title="${escapeHtml(row.hangHoa)}">${escapeHtml(row.hangHoa)}</td>
+              <td style="text-align: right;">${escapeHtml(row.trongLuong)}</td>
+              <td>${escapeHtml(row.soCont)}</td>
+              <td>${escapeHtml(row.soSeal)}</td>
+              <td>${plateHtml}</td>
+              <td class="driver-cell" title="${escapeHtml(row.tenTaiXe)}">${escapeHtml(row.tenTaiXe)}</td>
+              <td>${escapeHtml(row.soDienThoai)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function filterTable() {
+      const dateVal = document.getElementById('dateFilter').value.trim();
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const baseFiltered = allRows.filter((row) => {
+        if (dateVal && row.ngayTraHang !== dateVal) return false;
+        if (onlyNoTruck && row.bienSoXe) return false;
+        if (keyword) {
+          const haystack = [
+            row.ngayTraHang,
+            row.nhapXuat,
+            row.chuyenTau,
+            row.khachHang,
+            row.khoTra,
+            row.diaChi,
+            row.hangHoa,
+            row.trongLuong,
+            row.soCont,
+            row.soSeal,
+            row.bienSoXe,
+            row.tenTaiXe,
+            row.soDienThoai
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      syncDirButtons(baseFiltered);
+
+      currentFilteredRows = baseFiltered.filter((row) => {
+        const dir = String(row.nhapXuat || '').trim().toUpperCase();
+        if (selectedDir !== 'ALL' && dir !== selectedDir) return false;
+        return true;
+      });
+
+      currentFilteredRows.sort((a, b) => {
+        if (a.ngayTraHang !== b.ngayTraHang) {
+          return a.ngayTraHang.localeCompare(b.ngayTraHang);
+        }
+        const rank = (v) => {
+          const d = String(v || '').trim().toUpperCase();
+          return d === 'N' ? 0 : d === 'X' ? 1 : 2;
+        };
+        const ra = rank(a.nhapXuat);
+        const rb = rank(b.nhapXuat);
+        if (ra !== rb) return ra - rb;
+        if (a.chuyenTau !== b.chuyenTau) {
+          return a.chuyenTau.localeCompare(b.chuyenTau);
+        }
+        return (a.khoTra || '').localeCompare(b.khoTra || '', 'vi');
+      });
+
+      syncQuickChips();
+      updateSummaryAndTitle(currentFilteredRows);
+      renderTable(currentFilteredRows);
+    }
+
+    document.getElementById('dirBar').addEventListener('change', (e) => {
+      if (e.target && e.target.name === 'dirFilter') {
+        selectedDir = e.target.value;
+        filterTable();
+      }
+    });
+
+    document.getElementById('dateChipBar').addEventListener('change', (e) => {
+      if (!e.target || e.target.name !== 'dateChip') return;
+      const dates = getQuickDates();
+      const val = e.target.value;
+      const dateInput = document.getElementById('dateFilter');
+      if (val === 'ALL') dateInput.value = '';
+      else if (val === 'TODAY') dateInput.value = dates.todayYmd;
+      else if (val === 'TOMORROW') dateInput.value = dates.tomorrowYmd;
+      else if (val === 'DAYAFTER') dateInput.value = dates.dayAfterYmd;
+      filterTable();
+    });
+
+    document.getElementById('onlyNoTruckBtn').addEventListener('click', () => {
+      onlyNoTruck = !onlyNoTruck;
+      filterTable();
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('modalFooterCloseBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') closeDetailModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDetailModal();
+    });
+
+    document.getElementById('dateFilter').addEventListener('change', filterTable);
+    document.getElementById('searchInput').addEventListener('input', filterTable);
+    document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
+
+    loadData(false);
+  </script>
+</body>
+</html>
