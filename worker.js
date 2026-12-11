@@ -187,7 +187,7 @@ function getDriverCacheRequest(origin, normPlate) {
   });
 }
 
-async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, bypassCache) {
+async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, refreshDrivers) {
   const hasSecrets = Boolean(env && env.TMS_USER && env.TMS_PASS);
   const plateToIdPo = new Map();
 
@@ -206,7 +206,7 @@ async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, bypass
 
   await Promise.all(
     Array.from(plateToIdPo.keys()).map(async (plateKey) => {
-      if (!bypassCache) {
+      if (!refreshDrivers) {
         const hit = await cache.match(getDriverCacheRequest(origin, plateKey));
         if (hit) {
           try {
@@ -326,6 +326,7 @@ export default {
     }
 
     const bypassCache = url.searchParams.get('refresh') === '1';
+    const refreshDrivers = url.searchParams.get('refreshDrivers') === '1';
     const ownerList = parseOwners(url.searchParams.get('chuhang'));
     const ownerSet = new Set(ownerList);
     const ownerLabel = ownerList.join(',');
@@ -450,7 +451,7 @@ export default {
         };
       });
 
-      await enrichMissingDriversFromTms(rows, env, ctx, cache, url.origin, bypassCache);
+      await enrichMissingDriversFromTms(rows, env, ctx, cache, url.origin, refreshDrivers);
 
       rows.sort((a, b) => {
         if (a.ngayTraHang !== b.ngayTraHang) {
