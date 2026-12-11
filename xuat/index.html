@@ -1347,10 +1347,10 @@
             ? `<span class="status-cell ok">${escapeHtml(row.bienSoXe)}</span>`
             : '<span class="status-cell warn">Chưa điều xe</span>'
         },
-        { label: 'Tên tài xế', value: escapeHtml(row.tenTaiXe || 'Chưa có thông tin') },
-        { label: 'Số điện thoại', value: phoneHtml },
-        { label: 'CCCD', value: escapeHtml(row.cccd || 'Chưa có') },
-        { label: 'GPLX', value: escapeHtml(row.gplx || 'Chưa có') }
+        { label: 'Tên tài xế', value: escapeHtml(row.tenTaiXe || 'Chưa có thông tin'), id: 'modalDriverName' },
+        { label: 'Số điện thoại', value: phoneHtml, id: 'modalDriverPhone' },
+        { label: 'CCCD', value: escapeHtml(row.cccd || 'Chưa có'), id: 'modalDriverCccd' },
+        { label: 'GPLX', value: escapeHtml(row.gplx || 'Chưa có'), id: 'modalDriverGplx' }
       ];
 
       document.getElementById('modalBody').innerHTML = fields
@@ -1358,7 +1358,7 @@
           (f) => `
           <div class="detail-item${f.full ? ' full' : ''}">
             <div class="detail-label">${f.label}</div>
-            <div class="detail-value">${f.value}</div>
+            <div class="detail-value"${f.id ? ` id="${f.id}"` : ''}>${f.value}</div>
           </div>
         `
         )
@@ -1370,6 +1370,41 @@
       const modal = document.getElementById('detailModal');
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
+
+      if (row.bienSoXe && row.idPo && (!row.cccd || !row.gplx)) {
+        enrichRowDriverFromWorker(row);
+      }
+    }
+
+    async function enrichRowDriverFromWorker(row) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const base = params.get('api') || WORKER_API_URL;
+        const origin = new URL(base, window.location.href).origin;
+        const endpoint = `${origin}/tms-driver?idPo=${encodeURIComponent(row.idPo)}&plate=${encodeURIComponent(row.bienSoXe)}`;
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) return;
+        const info = await res.json();
+        if (!info || !info.ok) return;
+
+        if (!row.cccd && info.cccd) row.cccd = info.cccd;
+        if (!row.gplx && info.gplx) row.gplx = info.gplx;
+        if ((!row.tenTaiXe || row.tenTaiXe === 'Chưa có thông tin') && info.name) {
+          row.tenTaiXe = info.name;
+        }
+        if (!row.soDienThoai && info.phone) row.soDienThoai = info.phone;
+
+        const cccdEl = document.getElementById('modalDriverCccd');
+        const gplxEl = document.getElementById('modalDriverGplx');
+        const nameEl = document.getElementById('modalDriverName');
+        const phoneEl = document.getElementById('modalDriverPhone');
+        if (cccdEl && row.cccd) cccdEl.textContent = row.cccd;
+        if (gplxEl && row.gplx) gplxEl.textContent = row.gplx;
+        if (nameEl && row.tenTaiXe) nameEl.textContent = row.tenTaiXe;
+        if (phoneEl && row.soDienThoai) {
+          phoneEl.innerHTML = `<a href="tel:${escapeHtml(row.soDienThoai)}">${escapeHtml(row.soDienThoai)}</a>`;
+        }
+      } catch {}
     }
 
     function closeDetailModal() {

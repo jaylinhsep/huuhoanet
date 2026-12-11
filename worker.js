@@ -2,6 +2,8 @@
  * Cloudflare Worker: Vietsun TMS - Hàng Xuất (Export Only)
  * - Hides origin API (vsho.vietsunlogistics.com) on server-side
  * - Merges driver/vendor info (name, phone, cccd, gplx, vendor) from vietsun.site
+ * - Optionally enriches missing CCCD/GPLX (e.g. VIETSUN fleet) from TMS modal (ajax-gvt.php loai=19)
+ *   when Cloudflare Secrets TMS_USER & TMS_PASS are configured, caching per plate on Edge for 24h.
  * - Filters strictly Export containers (xuatNhapPo === 'X')
  * - 4 days in UTC+7: Yesterday (D-1), Today (D), Tomorrow (D+1), Day After (D+2)
  * - Owners: LOG, PTTT, CSS, VSV, VSDAD, DPT, CANGNAMHAI (optional ?chuhang=...)
@@ -11,7 +13,10 @@
 
 const DEFAULT_ORIGIN_API = 'https://vsho.vietsunlogistics.com/return_json.php';
 const DEFAULT_DRIVERS_API = 'https://vietsun.site/api/index.php?route=drivers';
+const TMS_BASE_URL = 'https://vsho.vietsunlogistics.com';
 const CACHE_TTL_SECONDS = 60;
+const DRIVER_DETAIL_CACHE_TTL = 86400; // 24h per plate
+const MAX_TMS_LOOKUPS_PER_REQ = 18;
 const DAYS_BACK = 1; // Hôm qua (D-1)
 const DAYS_FORWARD = 2; // Ngày mai (D+1), Ngày kia (D+2)
 const EXPORT_OWNERS = ['LOG', 'PTTT', 'CSS', 'VSV', 'VSDAD', 'DPT', 'CANGNAMHAI'];
@@ -30,9 +35,8 @@ function formatYmdUtc(d) {
 }
 
 function getPeriodParam(d) {
-  // Vietsun TMS period runs from 26th of previous month to 25th of current month
   let year = d.getUTCFullYear();
-  let month = d.getUTCMonth(); // 0-11
+  let month = d.getUTCMonth();
   if (d.getUTCDate() >= 26) {
     month += 1;
     if (month > 11) {
@@ -105,6 +109,159 @@ function corsHeaders(extra = {}) {
   };
 }
 
+function parseTmsDriverHtml(html) {
+  const blockMatch = html.match(/<p[^>]*id="thongTinCopyHangXuat"[^>]*>([\s\S]*?)<\/p>/i);
+  const section = blockMatch ? blockMatch[1] : html;
+  const txMatch = section.match(/<span>\s*TX\s*:\s*([^<]*?)<\/span>/i);
+  const cccdMatch = section.match(/Số\s*(?:CMND\/CCCD|CMND|CCCD)\s*:\s*([0-9]{6,20})/i);
+  const gplxMatch = section.match(/Số\s*GPLX\s*:\s*([0-9]{6,20})/i);
+  const phoneMatch = section.match(/<span>\s*SĐT\s*:\s*([0-9.\s-]{7,20})\s*<\/span>/i);
+
+  return {
+    name: txMatch ? cleanText(txMatch[1]) : '',
+    cccd: cccdMatch ? cccdMatch[1].trim() : '',
+    gplx: gplxMatch ? gplxMatch[1].trim() : '',
+    phone: phoneMatch ? phoneMatch[1].replace(/\s+/g, '').trim() : ''
+  };
+}
+
+async function loginTms(env) {
+  const user = env && env.TMS_USER ? String(env.TMS_USER).trim() : '';
+  const pass = env && env.TMS_PASS ? String(env.TMS_PASS).trim() : '';
+  if (!user || !pass) return null;
+
+  const loginBody = new URLSearchParams({
+    username: user,
+    password: pass,
+    login: 'ĐĂNG NHẬP'
+  });
+
+  const loginRes = await fetch(`${TMS_BASE_URL}/0login.php`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+    body: loginBody.toString(),
+    redirect: 'manual'
+  });
+
+  const setCookie = loginRes.headers.get('set-cookie') || '';
+  const sessMatch = setCookie.match(/PHPSESSID=[^;]+/i);
+  if (!sessMatch) return null;
+  const cookie = sessMatch[0];
+
+  const homeRes = await fetch(`${TMS_BASE_URL}/index-home.php`, {
+    headers: { Cookie: cookie }
+  });
+  if (!homeRes.ok) return null;
+  const homeHtml = await homeRes.text();
+  const usMatch = homeHtml.match(/id="userString"\s+value="([^"]+)"/i);
+  if (!usMatch) return null;
+
+  return { cookie, userString: cleanText(usMatch[1]) };
+}
+
+async function fetchTmsDriverByIdPo(session, idPo) {
+  const form = new URLSearchParams({
+    userString: session.userString,
+    loai: '19',
+    query: String(idPo),
+    cv: '0',
+    id: '1'
+  });
+
+  const res = await fetch(`${TMS_BASE_URL}/ajax-gvt.php`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+      Cookie: session.cookie
+    },
+    body: form.toString()
+  });
+  if (!res.ok) return null;
+  const html = await res.text();
+  return parseTmsDriverHtml(html);
+}
+
+function getDriverCacheRequest(origin, normPlate) {
+  return new Request(`${origin}/__cache/driver-tms/${encodeURIComponent(normPlate)}`, {
+    method: 'GET'
+  });
+}
+
+async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, bypassCache) {
+  const hasSecrets = Boolean(env && env.TMS_USER && env.TMS_PASS);
+  const plateToIdPo = new Map();
+
+  for (const r of rows) {
+    if (!r.bienSoXe || !r.idPo) continue;
+    if (r.cccd && r.gplx) continue;
+    const key = normalizePlate(r.bienSoXe);
+    if (!key || plateToIdPo.has(key)) continue;
+    plateToIdPo.set(key, r.idPo);
+  }
+
+  if (plateToIdPo.size === 0) return;
+
+  const cachedMap = new Map();
+  const uncachedPlates = [];
+
+  await Promise.all(
+    Array.from(plateToIdPo.keys()).map(async (plateKey) => {
+      if (!bypassCache) {
+        const hit = await cache.match(getDriverCacheRequest(origin, plateKey));
+        if (hit) {
+          try {
+            const parsed = await hit.json();
+            if (parsed && (parsed.cccd || parsed.gplx)) {
+              cachedMap.set(plateKey, parsed);
+              return;
+            }
+          } catch {}
+        }
+      }
+      uncachedPlates.push(plateKey);
+    })
+  );
+
+  if (hasSecrets && uncachedPlates.length > 0) {
+    try {
+      const session = await loginTms(env);
+      if (session) {
+        const batch = uncachedPlates.slice(0, MAX_TMS_LOOKUPS_PER_REQ);
+        await Promise.all(
+          batch.map(async (plateKey) => {
+            try {
+              const info = await fetchTmsDriverByIdPo(session, plateToIdPo.get(plateKey));
+              if (info && (info.cccd || info.gplx)) {
+                cachedMap.set(plateKey, info);
+                const cacheResp = new Response(JSON.stringify(info), {
+                  headers: {
+                    'Content-Type': 'application/json',
+                    'Cache-Control': `public, max-age=${DRIVER_DETAIL_CACHE_TTL}`
+                  }
+                });
+                ctx.waitUntil(cache.put(getDriverCacheRequest(origin, plateKey), cacheResp));
+              }
+            } catch {}
+          })
+        );
+      }
+    } catch {}
+  }
+
+  for (const r of rows) {
+    const key = normalizePlate(r.bienSoXe);
+    if (!key) continue;
+    const extra = cachedMap.get(key);
+    if (!extra) continue;
+    if (!r.cccd && extra.cccd) r.cccd = extra.cccd;
+    if (!r.gplx && extra.gplx) r.gplx = extra.gplx;
+    if ((!r.tenTaiXe || r.tenTaiXe === 'Chưa có thông tin') && extra.name) {
+      r.tenTaiXe = extra.name;
+    }
+    if (!r.soDienThoai && extra.phone) r.soDienThoai = extra.phone;
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
@@ -112,6 +269,62 @@ export default {
     }
 
     const url = new URL(request.url);
+    const cache = caches.default;
+
+    // On-demand single-trip driver lookup route
+    if (url.pathname === '/tms-driver') {
+      const idPo = (url.searchParams.get('idPo') || '').trim();
+      const normPlate = normalizePlate(url.searchParams.get('plate') || '');
+      if (!idPo) {
+        return new Response(JSON.stringify({ ok: false, error: 'Missing idPo' }), {
+          status: 400,
+          headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
+        });
+      }
+      if (normPlate) {
+        const hit = await cache.match(getDriverCacheRequest(url.origin, normPlate));
+        if (hit) {
+          const data = await hit.json();
+          return new Response(JSON.stringify({ ok: true, cached: true, ...data }), {
+            status: 200,
+            headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
+          });
+        }
+      }
+      if (!env || !env.TMS_USER || !env.TMS_PASS) {
+        return new Response(
+          JSON.stringify({ ok: false, configured: false, error: 'TMS secrets not configured' }),
+          {
+            status: 200,
+            headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
+          }
+        );
+      }
+      try {
+        const session = await loginTms(env);
+        if (!session) throw new Error('TMS login failed');
+        const info = await fetchTmsDriverByIdPo(session, idPo);
+        if (info && normPlate && (info.cccd || info.gplx)) {
+          const cacheResp = new Response(JSON.stringify(info), {
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': `public, max-age=${DRIVER_DETAIL_CACHE_TTL}`
+            }
+          });
+          ctx.waitUntil(cache.put(getDriverCacheRequest(url.origin, normPlate), cacheResp));
+        }
+        return new Response(JSON.stringify({ ok: true, ...(info || {}) }), {
+          status: 200,
+          headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: err.message }), {
+          status: 502,
+          headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
+        });
+      }
+    }
+
     const bypassCache = url.searchParams.get('refresh') === '1';
     const ownerList = parseOwners(url.searchParams.get('chuhang'));
     const ownerSet = new Set(ownerList);
@@ -121,7 +334,6 @@ export default {
     const cacheUrl = new URL(url.origin + url.pathname);
     cacheUrl.searchParams.set('chuhang', ownerLabel);
     const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
-    const cache = caches.default;
 
     if (!bypassCache) {
       const cached = await cache.match(cacheKey);
@@ -237,6 +449,8 @@ export default {
           gplx: driverInfo && driverInfo.gplx ? driverInfo.gplx : ''
         };
       });
+
+      await enrichMissingDriversFromTms(rows, env, ctx, cache, url.origin, bypassCache);
 
       rows.sort((a, b) => {
         if (a.ngayTraHang !== b.ngayTraHang) {
