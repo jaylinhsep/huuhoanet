@@ -15,8 +15,9 @@ const DEFAULT_ORIGIN_API = 'https://vsho.vietsunlogistics.com/return_json.php';
 const DEFAULT_DRIVERS_API = 'https://vietsun.site/api/index.php?route=drivers';
 const TMS_BASE_URL = 'https://vsho.vietsunlogistics.com';
 const CACHE_TTL_SECONDS = 60;
-const DRIVER_DETAIL_CACHE_TTL = 86400; // 24h per plate
-const MAX_TMS_LOOKUPS_PER_REQ = 18;
+const DRIVER_DETAIL_CACHE_TTL = 86400; // 24h per plate in aggregated map
+const DRIVER_NEG_CACHE_TTL_MS = 30 * 60 * 1000; // 30m for plates with no TMS CCCD/GPLX
+const MAX_TMS_LOOKUPS_PER_REQ = 25;
 const DAYS_BACK = 1; // Hôm qua (D-1)
 const DAYS_FORWARD = 2; // Ngày mai (D+1), Ngày kia (D+2)
 const EXPORT_OWNERS = ['LOG', 'PTTT', 'CSS', 'VSV', 'VSDAD', 'DPT', 'CANGNAMHAI'];
@@ -181,15 +182,47 @@ async function fetchTmsDriverByIdPo(session, idPo) {
   return parseTmsDriverHtml(html);
 }
 
-function getDriverCacheRequest(origin, normPlate) {
-  return new Request(`${origin}/__cache/driver-tms/${encodeURIComponent(normPlate)}`, {
+function getDriverMapCacheRequest(origin) {
+  return new Request(`${origin}/__cache/tms-drivers-map-v1`, {
     method: 'GET'
   });
+}
+
+async function readDriverMapCache(cache, origin) {
+  try {
+    const hit = await cache.match(getDriverMapCacheRequest(origin));
+    if (!hit) return {};
+    const parsed = await hit.json();
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeDriverMapCache(ctx, cache, origin, driverCacheObj) {
+  const resp = new Response(JSON.stringify(driverCacheObj), {
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': `public, max-age=${DRIVER_DETAIL_CACHE_TTL}`
+    }
+  });
+  ctx.waitUntil(cache.put(getDriverMapCacheRequest(origin), resp));
+}
+
+function isDriverCacheEntryValid(entry) {
+  if (!entry || typeof entry !== 'object') return false;
+  if (entry.cccd || entry.gplx) return true;
+  if (entry.empty && entry.ts && Date.now() - entry.ts < DRIVER_NEG_CACHE_TTL_MS) {
+    return true;
+  }
+  return false;
 }
 
 async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, refreshDrivers) {
   const hasSecrets = Boolean(env && env.TMS_USER && env.TMS_PASS);
   const plateToIdPo = new Map();
+  const vietsunPlates = [];
+  const otherPlates = [];
 
   for (const r of rows) {
     if (!r.bienSoXe || !r.idPo) continue;
@@ -197,53 +230,55 @@ async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, refres
     const key = normalizePlate(r.bienSoXe);
     if (!key || plateToIdPo.has(key)) continue;
     plateToIdPo.set(key, r.idPo);
+    if (String(r.donViVc || '').toUpperCase().includes('VIETSUN')) {
+      vietsunPlates.push(key);
+    } else {
+      otherPlates.push(key);
+    }
   }
 
   if (plateToIdPo.size === 0) return;
 
+  const orderedPlates = [...vietsunPlates, ...otherPlates];
+  const driverCacheObj = refreshDrivers ? {} : await readDriverMapCache(cache, origin);
   const cachedMap = new Map();
   const uncachedPlates = [];
 
-  await Promise.all(
-    Array.from(plateToIdPo.keys()).map(async (plateKey) => {
-      if (!refreshDrivers) {
-        const hit = await cache.match(getDriverCacheRequest(origin, plateKey));
-        if (hit) {
-          try {
-            const parsed = await hit.json();
-            if (parsed && (parsed.cccd || parsed.gplx)) {
-              cachedMap.set(plateKey, parsed);
-              return;
-            }
-          } catch {}
-        }
+  for (const plateKey of orderedPlates) {
+    const entry = driverCacheObj[plateKey];
+    if (isDriverCacheEntryValid(entry)) {
+      if (entry.cccd || entry.gplx) {
+        cachedMap.set(plateKey, entry);
       }
+    } else {
       uncachedPlates.push(plateKey);
-    })
-  );
+    }
+  }
 
   if (hasSecrets && uncachedPlates.length > 0) {
     try {
       const session = await loginTms(env);
       if (session) {
         const batch = uncachedPlates.slice(0, MAX_TMS_LOOKUPS_PER_REQ);
+        let updated = false;
         await Promise.all(
           batch.map(async (plateKey) => {
             try {
               const info = await fetchTmsDriverByIdPo(session, plateToIdPo.get(plateKey));
               if (info && (info.cccd || info.gplx)) {
                 cachedMap.set(plateKey, info);
-                const cacheResp = new Response(JSON.stringify(info), {
-                  headers: {
-                    'Content-Type': 'application/json',
-                    'Cache-Control': `public, max-age=${DRIVER_DETAIL_CACHE_TTL}`
-                  }
-                });
-                ctx.waitUntil(cache.put(getDriverCacheRequest(origin, plateKey), cacheResp));
+                driverCacheObj[plateKey] = info;
+                updated = true;
+              } else if (info) {
+                driverCacheObj[plateKey] = { empty: true, ts: Date.now() };
+                updated = true;
               }
             } catch {}
           })
         );
+        if (updated) {
+          writeDriverMapCache(ctx, cache, origin, driverCacheObj);
+        }
       }
     } catch {}
   }
@@ -281,15 +316,12 @@ export default {
           headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
         });
       }
-      if (normPlate) {
-        const hit = await cache.match(getDriverCacheRequest(url.origin, normPlate));
-        if (hit) {
-          const data = await hit.json();
-          return new Response(JSON.stringify({ ok: true, cached: true, ...data }), {
-            status: 200,
-            headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
-          });
-        }
+      const driverCacheObj = normPlate ? await readDriverMapCache(cache, url.origin) : null;
+      if (normPlate && driverCacheObj && isDriverCacheEntryValid(driverCacheObj[normPlate]) && !driverCacheObj[normPlate].empty) {
+        return new Response(JSON.stringify({ ok: true, cached: true, ...driverCacheObj[normPlate] }), {
+          status: 200,
+          headers: corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' })
+        });
       }
       if (!env || !env.TMS_USER || !env.TMS_PASS) {
         return new Response(
@@ -304,14 +336,9 @@ export default {
         const session = await loginTms(env);
         if (!session) throw new Error('TMS login failed');
         const info = await fetchTmsDriverByIdPo(session, idPo);
-        if (info && normPlate && (info.cccd || info.gplx)) {
-          const cacheResp = new Response(JSON.stringify(info), {
-            headers: {
-              'Content-Type': 'application/json',
-              'Cache-Control': `public, max-age=${DRIVER_DETAIL_CACHE_TTL}`
-            }
-          });
-          ctx.waitUntil(cache.put(getDriverCacheRequest(url.origin, normPlate), cacheResp));
+        if (info && normPlate && (info.cccd || info.gplx) && driverCacheObj) {
+          driverCacheObj[normPlate] = info;
+          writeDriverMapCache(ctx, cache, url.origin, driverCacheObj);
         }
         return new Response(JSON.stringify({ ok: true, ...(info || {}) }), {
           status: 200,
