@@ -1272,25 +1272,24 @@
       const row = currentFilteredRows[rowIndex];
       if (!row) return;
 
+      const noiCapRong = row.noiLayCont || row.loaiCont ? formatEmptyPickup(row) : '';
+      const tenLaiXe =
+        row.tenTaiXe && row.tenTaiXe !== 'Chưa có thông tin' ? row.tenTaiXe : '';
+
       const lines = [
-        'THÔNG TIN CONT HÀNG XUẤT:',
-        `- Chủ hàng: ${row.chuHang}`,
-        `- Ngày đóng/trả: ${formatYmdToDmy(row.ngayTraHang)}`,
-        `- Tàu / Chuyến: ${[row.tau, row.chuyenTau].filter(Boolean).join(' - ') || 'Chưa rõ'}`,
-        `- Khách / Kho: ${formatCustomerWarehouse(row)}`,
-        `- Địa chỉ: ${row.diaChi || 'Chưa rõ'}`,
-        row.lienHe ? `- Liên hệ: ${row.lienHe}` : '',
-        `- Hàng hóa: ${row.hangHoa || 'Chưa rõ'}${row.trongLuong ? ` (${row.trongLuong}T)` : ''}`,
-        `- Nơi lấy rỗng: ${formatEmptyPickup(row)}`,
-        `- Số Cont: ${row.soCont || 'Chưa có'}`,
-        `- Số Seal: ${row.soSeal || 'Chưa có'}`,
-        `- Đơn vị VC: ${row.donViVc || 'Chưa có'}`,
-        `- Biển số xe: ${row.bienSoXe || 'Chưa điều xe'}`,
-        `- Tên tài xế: ${row.tenTaiXe || 'Chưa có thông tin'}`,
-        row.soDienThoai ? `- SĐT: ${row.soDienThoai}` : '',
-        row.cccd ? `- CCCD: ${row.cccd}` : '',
-        row.gplx ? `- GPLX: ${row.gplx}` : ''
-      ].filter(Boolean);
+        `THÔNG TIN ĐÓNG HÀNG NGÀY ${formatYmdToDmy(row.ngayTraHang)}:`,
+        `- Khách hàng: ${row.khachHang || ''}`,
+        `- Kho ĐÓNG: ${row.khoTra || row.khachHang || ''}`,
+        `- Địa chỉ: ${row.diaChi || ''}`,
+        `- Số cont: ${row.soCont || ''}\t\t- Số seal: ${row.soSeal || ''}`,
+        `- Nơi cấp rỗng: ${noiCapRong}`,
+        `- Thời gian dự kiến tới kho: `,
+        `- Số xe: ${row.bienSoXe || ''}`,
+        `- Tên Lái Xe: ${tenLaiXe}`,
+        `- Số CMND: ${row.cccd || ''}     Nơi cấp: Cục QLHC & TTXH`,
+        `- Số GPLX: ${row.gplx || ''}           Nơi cấp:SỞ GTVT`,
+        `- SĐT: ${row.soDienThoai || ''}`
+      ];
 
       const text = lines.join('\n');
 
