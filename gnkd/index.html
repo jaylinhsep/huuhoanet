@@ -1302,7 +1302,7 @@
     let currentFilteredRows = [];
     let selectedDir = 'ALL'; // ALL | X | N
     let selectedOwner = 'ALL';
-    let selectedGnkd = 'ALL'; // ALL | __ASSIGNED__ | __UNASSIGNED__ | <exact name>
+    let selectedGnkd = '__ASSIGNED__'; // Default: only rows with GNKD assigned (ALL | __ASSIGNED__ | __UNASSIGNED__ | <exact name>)
     let selectedContSize = 'ALL';
     let onlyNoTruck = false;
     let initialDateApplied = false;
@@ -1626,7 +1626,7 @@
       const hasActiveExtra =
         selectedDir !== 'ALL' ||
         selectedOwner !== 'ALL' ||
-        selectedGnkd !== 'ALL' ||
+        selectedGnkd !== '__ASSIGNED__' ||
         selectedContSize !== 'ALL' ||
         onlyNoTruck ||
         document.getElementById('searchInput').value.trim() !== '';
@@ -2091,7 +2091,7 @@
     document.getElementById('resetFiltersBtn').addEventListener('click', () => {
       selectedDir = 'ALL';
       selectedOwner = 'ALL';
-      selectedGnkd = 'ALL';
+      selectedGnkd = '__ASSIGNED__';
       selectedContSize = 'ALL';
       onlyNoTruck = false;
       document.getElementById('searchInput').value = '';
