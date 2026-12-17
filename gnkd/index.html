@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kế hoạch Giao Nhận Kiểm Đếm | huuhoa.net</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-subtle: #edf1f7;
+      --ink: #0c1b2e;
+      --muted: #4b5c73;
+      --border: #d8e0ea;
+      --border-strong: #bac6d6;
+      --accent: #0d47a1;
+      --accent-hover: #083378;
+      --accent-soft: #e8f0fe;
+      --ok-bg: #eefaf3;
+      --ok-hover: #dff5e8;
+      --ok-bar: #16a34a;
+      --ok-text: #0b6e42;
+      --warn-bg: #fff7ed;
+      --warn-hover: #ffedd5;
+      --warn-bar: #ea580c;
+      --warn-text: #b24a08;
+
+      --text-heading: 1.125rem;
+      --text-body: 0.9375rem;
+      --text-sm: 0.8125rem;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 84px;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      font-size: var(--text-body);
+      line-height: 1.45;
+      color: var(--ink);
+      background-color: var(--bg);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font-family: inherit;
+      font-size: var(--text-sm);
+    }
+
+    /* Top Header */
+    .top-nav {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .top-nav-inner {
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1875rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      white-space: nowrap;
+    }
+
+    .nav-link {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      transition: color 160ms var(--ease-out);
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--accent);
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .refresh-btn:hover {
+      background-color: var(--surface-subtle);
+      border-color: var(--ink);
+    }
+
+    .refresh-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px 16px 0;
+    }
+
+    .workspace > * {
+      min-width: 0;
+    }
+
+    .command-bar {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px 16px;
+      margin-bottom: 16px;
+    }
+
+    .command-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1#pageTitle {
+      margin: 0 0 4px;
+      font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .subtitle-line {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    /* Summary Strip */
+    .summary-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .summary-item strong {
+      font-size: var(--text-heading);
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .summary-item.ok strong {
+      color: var(--ok-text);
+    }
+
+    .summary-item.accent strong {
+      color: var(--accent);
+    }
+
+    .summary-sep {
+      width: 1px;
+      height: 18px;
+      background-color: var(--border);
+    }
+
+    .unassigned-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #fdba74;
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .unassigned-switch:hover {
+      background-color: var(--warn-hover);
+    }
+
+    .unassigned-switch.active {
+      background-color: var(--warn-bar);
+      border-color: var(--warn-bar);
+      color: #ffffff;
+    }
+
+    /* Filter Rows */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 14px;
+    }
+
+    .filter-row + .filter-row {
+      border-top: 1px solid var(--border);
+      margin-top: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* Dropdown Filter Triggers & Menus */
+    .dropdown-filter-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .filter-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .filter-dropdown-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+    }
+
+    .filter-dropdown-btn:hover {
+      background-color: var(--surface-subtle);
+      border-color: var(--ink);
+    }
+
+    .filter-dropdown.open .filter-dropdown-btn,
+    .filter-dropdown-btn.has-selection {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .filter-dropdown-label {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .filter-dropdown.open .filter-dropdown-label,
+    .filter-dropdown-btn.has-selection .filter-dropdown-label {
+      color: var(--accent);
+      opacity: 0.85;
+    }
+
+    .filter-dropdown-value {
+      font-weight: 700;
+    }
+
+    .filter-caret {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transition: transform 160ms var(--ease-out);
+    }
+
+    .filter-dropdown.open .filter-caret {
+      transform: rotate(180deg);
+    }
+
+    .filter-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 60;
+      min-width: 230px;
+      max-width: 300px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      box-shadow: 0 14px 32px rgba(12, 27, 46, 0.16);
+      padding: 6px;
+      display: none;
+    }
+
+    .filter-dropdown.open .filter-dropdown-menu {
+      display: block;
+    }
+
+    .filter-menu-search {
+      width: 100%;
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: var(--text-sm);
+      outline: none;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    .filter-menu-search:focus {
+      border-color: var(--accent);
+      background-color: var(--surface);
+    }
+
+    .filter-menu-list {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .filter-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+    }
+
+    .filter-menu-item:hover {
+      background-color: var(--surface-subtle);
+    }
+
+    .filter-menu-item.active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .filter-menu-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      background-color: var(--surface-subtle);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .filter-menu-item.active .filter-menu-count {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .reset-filters-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+    }
+
+    .reset-filters-btn:hover {
+      background-color: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    /* Connected Segmented Control (radiogroup) */
+    .segmented-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      background-color: var(--surface-subtle);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .segmented input[type='radio'] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .segmented label:hover {
+      color: var(--ink);
+    }
+
+    .segmented input[type='radio']:checked + label {
+      background-color: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(12, 27, 46, 0.08);
+    }
+
+    .seg-count {
+      font-weight: 700;
+      color: inherit;
+      opacity: 0.78;
+    }
+
+    #dateFilter {
+      padding: 7px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      background-color: var(--surface);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 150ms var(--ease-out);
+    }
+
+    #dateFilter:focus,
+    #searchInput:focus {
+      border-color: var(--accent);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 400px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      outline: none;
+      background-color: var(--surface);
+      color: var(--ink);
+      transition: border-color 150ms var(--ease-out);
+    }
+
+    #loading {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      font-size: var(--text-body);
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .error-box {
+      text-align: center;
+      color: #991b1b;
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+    }
+
+    /* Data Table */
+    .table-surface {
+      width: 100%;
+      max-width: 100%;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      max-height: calc(100vh - 280px);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      min-width: 1020px;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: #0c1b2e;
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: var(--text-sm);
+      text-align: left;
+      padding: 10px 5px;
+      border-bottom: 1px solid #1e293b;
+      white-space: nowrap;
+    }
+
+    thead th.center { text-align: center; }
+    thead th.right { text-align: right; }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody td {
+      padding: 8px 5px;
+      border-bottom: 1px solid #eef2f6;
+      vertical-align: middle;
+      white-space: nowrap;
+      color: var(--ink);
+      transition: background-color 140ms var(--ease-out);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.has-truck td {
+      background-color: var(--ok-bg);
+    }
+
+    tbody tr.has-truck td:first-child {
+      box-shadow: inset 3px 0 0 var(--ok-bar);
+    }
+
+    tbody tr.has-truck:hover td {
+      background-color: var(--ok-hover);
+    }
+
+    tbody tr.no-truck td {
+      background-color: var(--warn-bg);
+    }
+
+    tbody tr.no-truck td:first-child {
+      box-shadow: inset 3px 0 0 var(--warn-bar);
+    }
+
+    tbody tr.no-truck:hover td {
+      background-color: var(--warn-hover);
+    }
+
+    /* GNKD badges */
+    .gnkd-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .gnkd-badge.named {
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+
+    .gnkd-badge.yes {
+      background-color: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .gnkd-badge.none {
+      background-color: #f1f5f9;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .gnkd-badge.empty {
+      color: #94a3b8;
+      font-weight: 500;
+      padding: 2px 4px;
+    }
+
+    .dir-tag {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .dir-tag.x {
+      background-color: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .dir-tag.n {
+      background-color: #cffafe;
+      color: #0e7490;
+    }
+
+    .status-cell {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: var(--text-sm);
+      white-space: nowrap;
+    }
+
+    .status-cell.ok {
+      background-color: #dcfce7;
+      color: var(--ok-text);
+    }
+
+    .status-cell.warn {
+      background-color: #ffedd5;
+      color: var(--warn-text);
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .copy-btn:hover {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .copy-btn.copied {
+      background-color: var(--ok-bg);
+      border-color: var(--ok-bar);
+      color: var(--ok-text);
+    }
+
+    .truncate-cell {
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--accent);
+    }
+
+    .compact-cell {
+      max-width: 82px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .driver-cell {
+      max-width: 114px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: var(--text-body);
+    }
+
+    /* Sticky bottom-right 20'/40' quick filter */
+    .floating-cont-filter {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 26px rgba(12, 27, 46, 0.18);
+    }
+
+    .floating-cont-filter input[type='radio'] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .floating-cont-filter label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .floating-cont-filter label:hover {
+      color: var(--ink);
+    }
+
+    .floating-cont-filter input[type='radio']:checked + label {
+      background-color: var(--ink);
+      color: #ffffff;
+    }
+
+    /* Mobile Card List */
+    .mobile-cards {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .m-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+    }
+
+    .m-card.has-truck {
+      border-left: 4px solid var(--ok-bar);
+    }
+
+    .m-card.no-truck {
+      border-left: 4px solid var(--warn-bar);
+      background-color: var(--warn-bg);
+    }
+
+    .m-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .m-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-sm);
+      color: var(--muted);
+    }
+
+    .m-card-kho {
+      font-size: var(--text-body);
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .m-card-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: var(--text-sm);
+      color: var(--ink);
+    }
+
+    .m-card-sub {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: var(--text-sm);
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Detail Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(12, 27, 46, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 660px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 48px rgba(12, 27, 46, 0.25);
+    }
+
+    .modal-header {
+      background-color: #0c1b2e;
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: var(--text-heading);
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+    }
+
+    .detail-item {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    .detail-item.full {
+      grid-column: 1 / -1;
+    }
+
+    .detail-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .detail-value {
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .detail-value a {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background-color: var(--bg);
+    }
+
+    .modal-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .modal-btn.primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .modal-btn.primary.copied {
+      background-color: var(--ok-bar);
+      border-color: var(--ok-bar);
+    }
+
+    @media (max-width: 768px) {
+      .top-nav-inner {
+        padding: 10px 14px;
+      }
+      .nav-links {
+        display: none;
+      }
+      .workspace {
+        padding: 14px 12px 0;
+      }
+      .command-bar {
+        padding: 14px;
+      }
+      .summary-strip {
+        gap: 10px;
+      }
+      .summary-sep.hide-mobile {
+        display: none;
+      }
+      .dropdown-filter-bar {
+        gap: 8px;
+      }
+      .filter-dropdown-btn {
+        padding: 6px 10px;
+      }
+      .segmented-scroll {
+        width: 100%;
+        overflow-x: visible;
+      }
+      .segmented {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        white-space: normal;
+        gap: 2px;
+      }
+      .segmented label {
+        padding: 6px 9px;
+      }
+      .search-wrap {
+        max-width: 100%;
+      }
+      .modal-body {
+        grid-template-columns: 1fr;
+      }
+      .table-surface {
+        display: none !important;
+      }
+      .mobile-cards.has-data {
+        display: flex;
+      }
+      .floating-cont-filter {
+        right: 12px;
+        bottom: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <a href="https://huuhoa.net/" class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#0d47a1" />
+          <path d="M7 11h18v10H7z" stroke="#ffffff" stroke-width="2" />
+          <path d="M12 11v10M17 11v10M21 15h4" stroke="#93c5fd" stroke-width="1.8" />
+        </svg>
+        <span>huuhoa.net</span>
+      </a>
+
+      <nav class="nav-right" aria-label="Điều hướng">
+        <div class="nav-links">
+          <a href="https://huuhoa.net/xuat" class="nav-link">Hàng xuất</a>
+          <a href="./" class="nav-link active">Kế hoạch GNKĐ</a>
+          <a href="https://huuhoa.net/vsv" class="nav-link">Kế hoạch VSV</a>
+        </div>
+        <button type="button" class="refresh-btn" id="refreshBtn">Làm mới dữ liệu</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="command-bar" aria-label="Bộ lọc và thống kê giao nhận kiểm đếm">
+      <div class="command-head">
+        <div>
+          <h1 id="pageTitle">Kế hoạch Giao Nhận Kiểm Đếm</h1>
+          <p class="subtitle-line" id="pageSubtitle">Đang đồng bộ kế hoạch 4 ngày từ hệ thống TMS...</p>
+        </div>
+
+        <div class="summary-strip" id="statsRow">
+          <div class="summary-item">Tổng: <strong id="statTotal">0</strong></div>
+          <span class="summary-sep" aria-hidden="true"></span>
+          <div class="summary-item accent">Có GNKĐ: <strong id="statHasGnkd">0</strong></div>
+          <span class="summary-sep" aria-hidden="true"></span>
+          <div class="summary-item ok">Đã có xe: <strong id="statHasTruck">0</strong></div>
+          <span class="summary-sep hide-mobile" aria-hidden="true"></span>
+          <button type="button" class="unassigned-switch" id="onlyNoTruckBtn" aria-pressed="false">
+            Chưa có xe: <span id="statNoTruck">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hàng nút lọc sổ List: Lọc Xuất/Nhập, Chủ Hàng, Lọc GNKD -->
+      <div class="filter-row">
+        <div class="dropdown-filter-bar">
+          <!-- 1. Lọc Xuất/Nhập -->
+          <div class="filter-dropdown" id="dirDropdown">
+            <button type="button" class="filter-dropdown-btn" id="dirDropdownBtn" aria-expanded="false" aria-haspopup="listbox">
+              <span class="filter-dropdown-label">Lọc Xuất/Nhập:</span>
+              <span class="filter-dropdown-value" id="dirDropdownValue">Tất cả</span>
+              <svg class="filter-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            <div class="filter-dropdown-menu" role="listbox" aria-label="Chọn Xuất hoặc Nhập">
+              <div class="filter-menu-list" id="dirMenuList"></div>
+            </div>
+          </div>
+
+          <!-- 2. Chủ Hàng -->
+          <div class="filter-dropdown" id="ownerDropdown">
+            <button type="button" class="filter-dropdown-btn" id="ownerDropdownBtn" aria-expanded="false" aria-haspopup="listbox">
+              <span class="filter-dropdown-label">Chủ Hàng:</span>
+              <span class="filter-dropdown-value" id="ownerDropdownValue">Tất cả</span>
+              <svg class="filter-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            <div class="filter-dropdown-menu" role="listbox" aria-label="Chọn Chủ Hàng">
+              <input type="text" class="filter-menu-search" id="ownerMenuSearch" placeholder="Tìm chủ hàng..." autocomplete="off" />
+              <div class="filter-menu-list" id="ownerMenuList"></div>
+            </div>
+          </div>
+
+          <!-- 3. Lọc GNKD -->
+          <div class="filter-dropdown" id="gnkdDropdown">
+            <button type="button" class="filter-dropdown-btn" id="gnkdDropdownBtn" aria-expanded="false" aria-haspopup="listbox">
+              <span class="filter-dropdown-label">Lọc GNKD:</span>
+              <span class="filter-dropdown-value" id="gnkdDropdownValue">Tất cả</span>
+              <svg class="filter-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            <div class="filter-dropdown-menu" role="listbox" aria-label="Chọn nhân viên GNKĐ">
+              <input type="text" class="filter-menu-search" id="gnkdMenuSearch" placeholder="Tìm tên GNKĐ..." autocomplete="off" />
+              <div class="filter-menu-list" id="gnkdMenuList"></div>
+            </div>
+          </div>
+
+          <button type="button" class="reset-filters-btn" id="resetFiltersBtn" style="display: none;">
+            Xóa bộ lọc
+          </button>
+        </div>
+      </div>
+
+      <!-- Hàng nút lọc ngày + ô tìm kiếm -->
+      <div class="filter-row">
+        <div class="filter-group">
+          <div class="segmented-scroll">
+            <div class="segmented" id="dateChipBar" role="radiogroup" aria-label="Chọn ngày nhanh">
+              <input type="radio" name="dateChip" id="chipAllDays" value="ALL" />
+              <label for="chipAllDays">4 ngày</label>
+
+              <input type="radio" name="dateChip" id="chipYesterday" value="YESTERDAY" />
+              <label for="chipYesterday">Hôm qua</label>
+
+              <input type="radio" name="dateChip" id="chipToday" value="TODAY" checked />
+              <label for="chipToday">Hôm nay</label>
+
+              <input type="radio" name="dateChip" id="chipTomorrow" value="TOMORROW" />
+              <label for="chipTomorrow">Ngày mai</label>
+
+              <input type="radio" name="dateChip" id="chipDayAfter" value="DAYAFTER" />
+              <label for="chipDayAfter">Ngày kia</label>
+            </div>
+          </div>
+          <input type="date" id="dateFilter" aria-label="Chọn ngày cụ thể" />
+        </div>
+
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Tìm GNKĐ, chủ hàng, khách, kho, số cont, số xe..."
+            autocomplete="off"
+          />
+        </div>
+      </div>
+    </section>
+
+    <div id="loading">Đang tải dữ liệu Giao Nhận Kiểm Đếm từ hệ thống TMS, vui lòng đợi...</div>
+    <div id="errorBox" class="error-box" style="display: none;"></div>
+
+    <div class="table-surface" id="tableCard" style="display: none;">
+      <div class="table-wrapper">
+        <table id="dataTable">
+          <thead>
+            <tr>
+              <th class="center">Copy</th>
+              <th>Ngày</th>
+              <th>GNKD</th>
+              <th>Chuyến</th>
+              <th>Khách và kho đóng/trả</th>
+              <th>Địa chỉ</th>
+              <th>Hàng hóa</th>
+              <th class="right">TL</th>
+              <th>Rỗng / Cảng</th>
+              <th>Số cont</th>
+              <th>Số seal</th>
+              <th>Đơn vị VC</th>
+              <th>Biển số xe</th>
+              <th>Tên tài xế</th>
+              <th>SĐT</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="mobile-cards" id="mobileCards"></div>
+  </main>
+
+  <!-- Sticky bottom-right 20'/40' quick filter -->
+  <div class="floating-cont-filter" id="contSizeBar" role="radiogroup" aria-label="Lọc nhanh loại container">
+    <input type="radio" name="contSize" id="size-ALL" value="ALL" checked />
+    <label for="size-ALL">Tất cả <span class="seg-count" id="sizeCount-ALL">0</span></label>
+
+    <input type="radio" name="contSize" id="size-20" value="20'" />
+    <label for="size-20">20' <span class="seg-count" id="sizeCount-20">0</span></label>
+
+    <input type="radio" name="contSize" id="size-40" value="40'" />
+    <label for="size-40">40' <span class="seg-count" id="sizeCount-40">0</span></label>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Chi tiết Giao Nhận Kiểm Đếm</h3>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="modal-btn primary" id="modalCopyBtn">Sao chép thông tin</button>
+        <button type="button" class="modal-btn" id="modalFooterCloseBtn">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_GNKD_URL = 'https://huuhoanet.jaywoodstore.workers.dev/gnkd';
+    const PREFERRED_OWNERS = ['LOG', 'PTTT', 'CSS', 'VSV', 'VSDAD', 'DPT', 'CANGNAMHAI', 'VSHPG'];
+
+    let allRows = [];
+    let currentFilteredRows = [];
+    let selectedDir = 'ALL'; // ALL | X | N
+    let selectedOwner = 'ALL';
+    let selectedGnkd = 'ALL'; // ALL | __ASSIGNED__ | __UNASSIGNED__ | <exact name>
+    let selectedContSize = 'ALL';
+    let onlyNoTruck = false;
+    let initialDateApplied = false;
+
+    function formatDateYMD(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatYmdToDmy(ymd) {
+      const parts = String(ymd || '').split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : ymd;
+    }
+
+    function formatYmdToShort(ymd) {
+      const parts = String(ymd || '').split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : ymd;
+    }
+
+    function formatVnd(num) {
+      const n = Number(num) || 0;
+      return n ? n.toLocaleString('en-US') : '';
+    }
+
+    function getQuickDates() {
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const dayAfter = new Date(today);
+      dayAfter.setDate(dayAfter.getDate() + 2);
+      return {
+        yesterdayYmd: formatDateYMD(yesterday),
+        todayYmd: formatDateYMD(today),
+        tomorrowYmd: formatDateYMD(tomorrow),
+        dayAfterYmd: formatDateYMD(dayAfter)
+      };
+    }
+
+    function applyDefaultDateIfNeeded() {
+      if (initialDateApplied) return;
+      initialDateApplied = true;
+      const { todayYmd, yesterdayYmd, tomorrowYmd } = getQuickDates();
+      const hasToday = allRows.some((r) => r.ngayTraHang === todayYmd);
+      const hasTomorrow = allRows.some((r) => r.ngayTraHang === tomorrowYmd);
+      const hasYesterday = allRows.some((r) => r.ngayTraHang === yesterdayYmd);
+      document.getElementById('dateFilter').value = hasToday
+        ? todayYmd
+        : hasTomorrow
+        ? tomorrowYmd
+        : hasYesterday
+        ? yesterdayYmd
+        : '';
+    }
+
+    function syncQuickChips() {
+      const dateVal = document.getElementById('dateFilter').value.trim();
+      const { yesterdayYmd, todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
+
+      document.getElementById('chipAllDays').checked = dateVal === '';
+      document.getElementById('chipYesterday').checked = dateVal === yesterdayYmd;
+      document.getElementById('chipToday').checked = dateVal === todayYmd;
+      document.getElementById('chipTomorrow').checked = dateVal === tomorrowYmd;
+      document.getElementById('chipDayAfter').checked = dateVal === dayAfterYmd;
+    }
+
+    function getContSize(row) {
+      const raw = String(row.loaiCont || '').trim();
+      if (raw.includes('20')) return "20'";
+      if (raw.includes('40')) return "40'";
+      const pickup = String(row.noiLayCont || '');
+      if (pickup.includes('20')) return "20'";
+      if (pickup.includes('40')) return "40'";
+      return '';
+    }
+
+    function getGnkdRaw(row) {
+      return String(row.gnkd || '').trim();
+    }
+
+    function isGnkdAssigned(row) {
+      const v = getGnkdRaw(row);
+      return Boolean(v) && v.toLowerCase() !== 'không';
+    }
+
+    function matchesGnkdFilter(row, filterVal) {
+      if (filterVal === 'ALL') return true;
+      const v = getGnkdRaw(row);
+      if (filterVal === '__ASSIGNED__') return isGnkdAssigned(row);
+      if (filterVal === '__UNASSIGNED__') return !isGnkdAssigned(row);
+      if (filterVal === '__EMPTY__') return v === '';
+      return v === filterVal;
+    }
+
+    function closeAllDropdowns(exceptId = '') {
+      for (const id of ['dirDropdown', 'ownerDropdown', 'gnkdDropdown']) {
+        if (id === exceptId) continue;
+        const el = document.getElementById(id);
+        if (!el) continue;
+        el.classList.remove('open');
+        const btn = el.querySelector('.filter-dropdown-btn');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function toggleDropdown(dropdownId) {
+      const el = document.getElementById(dropdownId);
+      if (!el) return;
+      const willOpen = !el.classList.contains('open');
+      closeAllDropdowns(willOpen ? dropdownId : '');
+      el.classList.toggle('open', willOpen);
+      const btn = el.querySelector('.filter-dropdown-btn');
+      if (btn) btn.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen) {
+        const menu = el.querySelector('.filter-dropdown-menu');
+        if (menu) {
+          menu.style.left = '0';
+          menu.style.right = 'auto';
+          const rect = menu.getBoundingClientRect();
+          if (rect.right > window.innerWidth - 12) {
+            menu.style.left = 'auto';
+            menu.style.right = '0';
+          }
+        }
+        const search = el.querySelector('.filter-menu-search');
+        if (search) {
+          search.value = '';
+          filterMenuItems(search);
+          setTimeout(() => search.focus(), 10);
+        }
+      }
+    }
+
+    function filterMenuItems(inputEl) {
+      const term = inputEl.value.trim().toLowerCase();
+      const listEl = inputEl.nextElementSibling;
+      if (!listEl) return;
+      for (const item of listEl.querySelectorAll('.filter-menu-item')) {
+        const text = (item.dataset.label || item.textContent || '').toLowerCase();
+        item.style.display = !term || text.includes(term) ? 'flex' : 'none';
+      }
+    }
+
+    function renderDirDropdown(rowsForDir) {
+      const countAll = rowsForDir.length;
+      const countX = rowsForDir.filter((r) => r.nhapXuat === 'X').length;
+      const countN = rowsForDir.filter((r) => r.nhapXuat === 'N').length;
+
+      const options = [
+        { val: 'ALL', label: 'Tất cả Xuất & Nhập', shortLabel: 'Tất cả', count: countAll },
+        { val: 'X', label: 'Hàng xuất (X)', shortLabel: 'Xuất (X)', count: countX },
+        { val: 'N', label: 'Hàng nhập (N)', shortLabel: 'Nhập (N)', count: countN }
+      ];
+
+      const listEl = document.getElementById('dirMenuList');
+      listEl.innerHTML = options
+        .map(
+          (opt) => `
+          <button type="button" class="filter-menu-item${selectedDir === opt.val ? ' active' : ''}" data-val="${escapeHtml(opt.val)}" data-label="${escapeHtml(opt.label)}">
+            <span>${escapeHtml(opt.label)}</span>
+            <span class="filter-menu-count">${opt.count}</span>
+          </button>
+        `
+        )
+        .join('');
+
+      const active = options.find((o) => o.val === selectedDir) || options[0];
+      document.getElementById('dirDropdownValue').textContent = `${active.shortLabel} (${active.count})`;
+      document.getElementById('dirDropdownBtn').classList.toggle('has-selection', selectedDir !== 'ALL');
+    }
+
+    function renderOwnerDropdown(rowsForOwner) {
+      const counts = new Map();
+      for (const r of rowsForOwner) {
+        if (!r.chuHang) continue;
+        counts.set(r.chuHang, (counts.get(r.chuHang) || 0) + 1);
+      }
+
+      const ownerNames = Array.from(new Set([...PREFERRED_OWNERS.filter((o) => counts.has(o)), ...counts.keys()]));
+      const options = [
+        { val: 'ALL', label: 'Tất cả chủ hàng', shortLabel: 'Tất cả', count: rowsForOwner.length },
+        ...ownerNames.map((o) => ({ val: o, label: o, shortLabel: o, count: counts.get(o) || 0 }))
+      ];
+
+      if (selectedOwner !== 'ALL' && !counts.has(selectedOwner)) {
+        options.push({ val: selectedOwner, label: selectedOwner, shortLabel: selectedOwner, count: 0 });
+      }
+
+      const listEl = document.getElementById('ownerMenuList');
+      listEl.innerHTML = options
+        .map(
+          (opt) => `
+          <button type="button" class="filter-menu-item${selectedOwner === opt.val ? ' active' : ''}" data-val="${escapeHtml(opt.val)}" data-label="${escapeHtml(opt.label)}">
+            <span>${escapeHtml(opt.label)}</span>
+            <span class="filter-menu-count">${opt.count}</span>
+          </button>
+        `
+        )
+        .join('');
+
+      const active = options.find((o) => o.val === selectedOwner) || options[0];
+      document.getElementById('ownerDropdownValue').textContent = `${active.shortLabel} (${active.count})`;
+      document.getElementById('ownerDropdownBtn').classList.toggle('has-selection', selectedOwner !== 'ALL');
+    }
+
+    function renderGnkdDropdown(rowsForGnkd) {
+      let assignedCount = 0;
+      let unassignedCount = 0;
+      let emptyCount = 0;
+      const nameCounts = new Map();
+
+      for (const r of rowsForGnkd) {
+        const v = getGnkdRaw(r);
+        if (isGnkdAssigned(r)) assignedCount++;
+        else unassignedCount++;
+        if (v === '') {
+          emptyCount++;
+        } else {
+          nameCounts.set(v, (nameCounts.get(v) || 0) + 1);
+        }
+      }
+
+      const sortedNames = Array.from(nameCounts.keys()).sort((a, b) => {
+        if (a === 'Không') return 1;
+        if (b === 'Không') return -1;
+        const diff = (nameCounts.get(b) || 0) - (nameCounts.get(a) || 0);
+        return diff !== 0 ? diff : a.localeCompare(b, 'vi');
+      });
+
+      const options = [
+        { val: 'ALL', label: 'Tất cả GNKĐ', shortLabel: 'Tất cả', count: rowsForGnkd.length },
+        { val: '__ASSIGNED__', label: 'Đã có GNKĐ (Tên / Có)', shortLabel: 'Đã có GNKĐ', count: assignedCount },
+        { val: '__UNASSIGNED__', label: 'Chưa có / Không', shortLabel: 'Chưa có / Không', count: unassignedCount },
+        ...sortedNames.map((n) => ({ val: n, label: n, shortLabel: n, count: nameCounts.get(n) || 0 }))
+      ];
+
+      if (emptyCount > 0) {
+        options.push({ val: '__EMPTY__', label: 'Chưa gán (trống)', shortLabel: 'Chưa gán', count: emptyCount });
+      }
+
+      const listEl = document.getElementById('gnkdMenuList');
+      listEl.innerHTML = options
+        .map(
+          (opt) => `
+          <button type="button" class="filter-menu-item${selectedGnkd === opt.val ? ' active' : ''}" data-val="${escapeHtml(opt.val)}" data-label="${escapeHtml(opt.label)}">
+            <span>${escapeHtml(opt.label)}</span>
+            <span class="filter-menu-count">${opt.count}</span>
+          </button>
+        `
+        )
+        .join('');
+
+      const active = options.find((o) => o.val === selectedGnkd) || options[0];
+      document.getElementById('gnkdDropdownValue').textContent = `${active.shortLabel} (${active.count})`;
+      document.getElementById('gnkdDropdownBtn').classList.toggle('has-selection', selectedGnkd !== 'ALL');
+    }
+
+    function syncContSizeButtons(rowsForSizeCounts) {
+      let c20 = 0;
+      let c40 = 0;
+      for (const r of rowsForSizeCounts) {
+        const size = getContSize(r);
+        if (size === "20'") c20++;
+        else if (size === "40'") c40++;
+      }
+
+      document.getElementById('sizeCount-ALL').textContent = rowsForSizeCounts.length;
+      document.getElementById('sizeCount-20').textContent = c20;
+      document.getElementById('sizeCount-40').textContent = c40;
+
+      const sizeId = selectedContSize === "20'" ? 'size-20' : selectedContSize === "40'" ? 'size-40' : 'size-ALL';
+      const radio = document.getElementById(sizeId);
+      if (radio) radio.checked = true;
+    }
+
+    function updateSummaryAndTitle(rows) {
+      const dateVal = document.getElementById('dateFilter').value.trim();
+      const { yesterdayYmd, todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
+
+      let hasTruckCount = 0;
+      let noTruckCount = 0;
+      let hasGnkdCount = 0;
+      for (const r of rows) {
+        if (r.bienSoXe) hasTruckCount++;
+        else noTruckCount++;
+        if (isGnkdAssigned(r)) hasGnkdCount++;
+      }
+
+      document.getElementById('statTotal').textContent = rows.length;
+      document.getElementById('statHasGnkd').textContent = hasGnkdCount;
+      document.getElementById('statHasTruck').textContent = hasTruckCount;
+      document.getElementById('statNoTruck').textContent = noTruckCount;
+
+      const noTruckBtn = document.getElementById('onlyNoTruckBtn');
+      noTruckBtn.classList.toggle('active', onlyNoTruck);
+      noTruckBtn.setAttribute('aria-pressed', String(onlyNoTruck));
+
+      let dateLabel = '4 ngày (hôm qua đến ngày kia)';
+      if (dateVal === yesterdayYmd) dateLabel = `hôm qua (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal === todayYmd) dateLabel = `hôm nay (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal === tomorrowYmd) dateLabel = `ngày mai (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal === dayAfterYmd) dateLabel = `ngày kia (${formatYmdToDmy(dateVal)})`;
+      else if (dateVal) dateLabel = `ngày ${formatYmdToDmy(dateVal)}`;
+
+      const parts = [];
+      parts.push(selectedDir === 'X' ? 'hàng xuất' : selectedDir === 'N' ? 'hàng nhập' : 'Xuất & Nhập');
+      if (selectedOwner !== 'ALL') parts.push(`chủ hàng ${selectedOwner}`);
+      if (selectedGnkd === '__ASSIGNED__') parts.push('đã có GNKĐ');
+      else if (selectedGnkd === '__UNASSIGNED__') parts.push('chưa có GNKĐ');
+      else if (selectedGnkd === '__EMPTY__') parts.push('chưa gán GNKĐ');
+      else if (selectedGnkd !== 'ALL') parts.push(`GNKĐ ${selectedGnkd}`);
+      if (selectedContSize !== 'ALL') parts.push(`loại ${selectedContSize}`);
+
+      document.getElementById('pageTitle').textContent = 'Kế hoạch Giao Nhận Kiểm Đếm';
+      document.getElementById('pageSubtitle').textContent =
+        `Đang xem ${parts.join(', ')}, ${dateLabel}: ${rows.length} cont (${hasGnkdCount} có GNKĐ • ${noTruckCount} chưa điều xe)`;
+
+      const hasActiveExtra =
+        selectedDir !== 'ALL' ||
+        selectedOwner !== 'ALL' ||
+        selectedGnkd !== 'ALL' ||
+        selectedContSize !== 'ALL' ||
+        onlyNoTruck ||
+        document.getElementById('searchInput').value.trim() !== '';
+      document.getElementById('resetFiltersBtn').style.display = hasActiveExtra ? 'inline-flex' : 'none';
+    }
+
+    async function fetchFromWorker(forceRefresh) {
+      const params = new URLSearchParams(window.location.search);
+      const endpointBase = params.get('api') || WORKER_GNKD_URL;
+      const sep = endpointBase.includes('?') ? '&' : '?';
+      const endpoint = forceRefresh ? `${endpointBase}${sep}refresh=1` : endpointBase;
+      const res = await fetch(endpoint, { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Lỗi API');
+      return data;
+    }
+
+    async function loadData(forceRefresh = false) {
+      const loadingEl = document.getElementById('loading');
+      const errorEl = document.getElementById('errorBox');
+      const tableCard = document.getElementById('tableCard');
+      const refreshBtn = document.getElementById('refreshBtn');
+
+      loadingEl.style.display = 'block';
+      loadingEl.textContent = 'Đang tải dữ liệu Giao Nhận Kiểm Đếm từ hệ thống TMS, vui lòng đợi...';
+      errorEl.style.display = 'none';
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = 'Đang tải...';
+
+      try {
+        const data = await fetchFromWorker(forceRefresh);
+        allRows = Array.isArray(data.rows) ? data.rows : [];
+        applyDefaultDateIfNeeded();
+        loadingEl.style.display = 'none';
+        tableCard.style.display = 'block';
+        document.getElementById('mobileCards').classList.add('has-data');
+        filterTable();
+      } catch (err) {
+        loadingEl.style.display = 'none';
+        errorEl.style.display = 'block';
+        errorEl.textContent = `Không thể tải dữ liệu: ${err.message}`;
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = 'Làm mới dữ liệu';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCustomerWarehouse(row) {
+      const kh = (row.khachHang || '').trim();
+      const kho = (row.khoTra || '').trim();
+      if (kh && kho && kh.toLowerCase() !== kho.toLowerCase()) {
+        return `${kh} / ${kho}`;
+      }
+      return kho || kh || 'Chưa rõ';
+    }
+
+    function formatEmptyPickup(row) {
+      if (row.nhapXuat === 'N') {
+        const port = (row.cangDen || row.noiHaCont || '').trim();
+        const loai = (row.loaiCont || '').trim();
+        if (port && loai && !port.includes(loai.replace("'", ''))) {
+          return `${port} (${loai})`;
+        }
+        return port || loai || 'Chưa rõ';
+      }
+      const noiLay = (row.noiLayCont || '').trim();
+      const loai = (row.loaiCont || '').trim();
+      if (noiLay && loai && !noiLay.includes(loai.replace("'", ''))) {
+        return `${noiLay} (${loai})`;
+      }
+      return noiLay || loai || 'Chưa rõ';
+    }
+
+    function renderGnkdBadge(row) {
+      const v = getGnkdRaw(row);
+      const tip = `Chủ hàng: ${row.chuHang} • ${row.nhapXuat === 'X' ? 'Xuất' : 'Nhập'}`;
+      if (!v) {
+        return `<span class="gnkd-badge empty" title="${escapeHtml(tip)}">—</span>`;
+      }
+      if (v.toLowerCase() === 'không') {
+        return `<span class="gnkd-badge none" title="${escapeHtml(tip)}">Không</span>`;
+      }
+      if (v.toLowerCase() === 'có') {
+        return `<span class="gnkd-badge yes" title="${escapeHtml(tip)}">Có</span>`;
+      }
+      return `<span class="gnkd-badge named" title="${escapeHtml(tip)}">${escapeHtml(v)}</span>`;
+    }
+
+    async function copyRow(rowIndex, btn) {
+      const row = currentFilteredRows[rowIndex];
+      if (!row) return;
+
+      const isExport = row.nhapXuat === 'X';
+      const actionLabel = isExport ? 'ĐÓNG' : 'GIAO';
+      const noiCapRong = formatEmptyPickup(row);
+      const tenLaiXe =
+        row.tenTaiXe && row.tenTaiXe !== 'Chưa có thông tin' ? row.tenTaiXe : '';
+
+      const lines = [
+        `THÔNG TIN ${actionLabel} HÀNG NGÀY ${formatYmdToDmy(row.ngayTraHang)}:`,
+        `- Khách hàng: ${row.khachHang || ''}`,
+        `- Kho ${actionLabel}: ${row.khoTra || row.khachHang || ''}`,
+        `- Địa chỉ: ${row.diaChi || ''}`,
+        `- Số cont: ${row.soCont || ''}\t\t- Số seal: ${row.soSeal || ''}`,
+        `- ${isExport ? 'Nơi cấp rỗng' : 'Cảng đến / Bãi'}: ${noiCapRong === 'Chưa rõ' ? '' : noiCapRong}`,
+        `- Thời gian dự kiến tới kho: `,
+        `- Số xe: ${row.bienSoXe || ''}`,
+        `- Tên Lái Xe: ${tenLaiXe}`,
+        `- Số CMND: ${row.cccd || ''}     Nơi cấp: Cục QLHC & TTXH`,
+        `- Số GPLX: ${row.gplx || ''}           Nơi cấp:SỞ GTVT`,
+        `- SĐT: ${row.soDienThoai || ''}`
+      ];
+
+      if (isGnkdAssigned(row)) {
+        lines.push(`- GNKĐ: ${getGnkdRaw(row)}`);
+      }
+
+      const text = lines.join('\n');
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+
+      const originalText = btn.textContent;
+      btn.textContent = 'Đã chép';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = originalText;
+        btn.classList.remove('copied');
+      }, 1800);
+    }
+
+    function openDetailModal(rowIndex) {
+      const row = currentFilteredRows[rowIndex];
+      if (!row) return;
+
+      const isExport = row.nhapXuat === 'X';
+      document.getElementById('modalTitle').textContent =
+        `Chi tiết cont ${isExport ? 'hàng xuất' : 'hàng nhập'} (${row.chuHang})`;
+
+      const phoneHtml = row.soDienThoai
+        ? `<a href="tel:${escapeHtml(row.soDienThoai)}">${escapeHtml(row.soDienThoai)}</a>`
+        : 'Chưa có';
+
+      const fields = [
+        { label: 'Nhân viên GNKĐ', value: renderGnkdBadge(row) },
+        {
+          label: 'Loại / Chủ hàng',
+          value: `<span class="dir-tag ${isExport ? 'x' : 'n'}">${isExport ? 'XUẤT (X)' : 'NHẬP (N)'}</span> &nbsp;<strong>${escapeHtml(row.chuHang)}</strong>`
+        },
+        { label: isExport ? 'Ngày đóng hàng' : 'Ngày giao hàng', value: escapeHtml(formatYmdToDmy(row.ngayTraHang)) },
+        { label: 'Chi phí GNKĐ', value: escapeHtml(formatVnd(row.chiPhiGnkd) || 'Chưa có') },
+        { label: 'Tàu / Chuyến', value: escapeHtml([row.tau, row.chuyenTau].filter(Boolean).join(' / ') || 'Chưa rõ'), full: true },
+        { label: 'Khách hàng', value: escapeHtml(row.khachHang || 'Chưa rõ') },
+        { label: isExport ? 'Kho đóng hàng' : 'Kho trả hàng', value: escapeHtml(row.khoTra || 'Chưa rõ') },
+        { label: 'Địa chỉ', value: escapeHtml(row.diaChi || 'Chưa rõ'), full: true },
+        { label: 'Liên hệ kho', value: escapeHtml(row.lienHe || 'Chưa có'), full: true },
+        { label: 'Hàng hóa', value: escapeHtml(row.hangHoa || 'Chưa rõ') },
+        { label: 'Trọng lượng / Loại cont', value: escapeHtml([row.trongLuong ? `${row.trongLuong}T` : '', row.loaiCont].filter(Boolean).join(' / ') || 'Chưa rõ') },
+        { label: isExport ? 'Nơi lấy rỗng' : 'Cảng đến / Bãi hạ', value: escapeHtml(formatEmptyPickup(row)) },
+        { label: isExport ? 'Cảng đi' : 'Cảng đến', value: escapeHtml((isExport ? row.cangDi : row.cangDen) || 'Chưa rõ') },
+        { label: 'Số cont', value: escapeHtml(row.soCont || 'Chưa có') },
+        { label: 'Số seal', value: escapeHtml(row.soSeal || 'Chưa có') },
+        { label: 'Đơn vị vận chuyển', value: escapeHtml(row.donViVc || 'Chưa có') },
+        {
+          label: 'Biển số xe',
+          value: row.bienSoXe
+            ? `<span class="status-cell ok">${escapeHtml(row.bienSoXe)}</span>`
+            : '<span class="status-cell warn">Chưa điều xe</span>'
+        },
+        { label: 'Tên tài xế', value: escapeHtml(row.tenTaiXe || 'Chưa có thông tin'), id: 'modalDriverName' },
+        { label: 'Số điện thoại', value: phoneHtml, id: 'modalDriverPhone' },
+        { label: 'CCCD', value: escapeHtml(row.cccd || 'Chưa có'), id: 'modalDriverCccd' },
+        { label: 'GPLX', value: escapeHtml(row.gplx || 'Chưa có'), id: 'modalDriverGplx' }
+      ];
+
+      document.getElementById('modalBody').innerHTML = fields
+        .map(
+          (f) => `
+          <div class="detail-item${f.full ? ' full' : ''}">
+            <div class="detail-label">${f.label}</div>
+            <div class="detail-value"${f.id ? ` id="${f.id}"` : ''}>${f.value}</div>
+          </div>
+        `
+        )
+        .join('');
+
+      const copyBtn = document.getElementById('modalCopyBtn');
+      copyBtn.onclick = () => copyRow(rowIndex, copyBtn);
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+
+      if (row.bienSoXe && row.idPo && (!row.cccd || !row.gplx)) {
+        enrichRowDriverFromWorker(row);
+      }
+    }
+
+    async function enrichRowDriverFromWorker(row) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const base = params.get('api') || WORKER_GNKD_URL;
+        const origin = new URL(base, window.location.href).origin;
+        const endpoint = `${origin}/tms-driver?idPo=${encodeURIComponent(row.idPo)}&plate=${encodeURIComponent(row.bienSoXe)}`;
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) return;
+        const info = await res.json();
+        if (!info || !info.ok) return;
+
+        if (!row.cccd && info.cccd) row.cccd = info.cccd;
+        if (!row.gplx && info.gplx) row.gplx = info.gplx;
+        if ((!row.tenTaiXe || row.tenTaiXe === 'Chưa có thông tin') && info.name) {
+          row.tenTaiXe = info.name;
+        }
+        if (!row.soDienThoai && info.phone) row.soDienThoai = info.phone;
+
+        const cccdEl = document.getElementById('modalDriverCccd');
+        const gplxEl = document.getElementById('modalDriverGplx');
+        const nameEl = document.getElementById('modalDriverName');
+        const phoneEl = document.getElementById('modalDriverPhone');
+        if (cccdEl && row.cccd) cccdEl.textContent = row.cccd;
+        if (gplxEl && row.gplx) gplxEl.textContent = row.gplx;
+        if (nameEl && row.tenTaiXe) nameEl.textContent = row.tenTaiXe;
+        if (phoneEl && row.soDienThoai) {
+          phoneEl.innerHTML = `<a href="tel:${escapeHtml(row.soDienThoai)}">${escapeHtml(row.soDienThoai)}</a>`;
+        }
+      } catch {}
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function renderExpandableCell(value) {
+      const safe = escapeHtml(value);
+      if ((value || '').length >= 20) {
+        return `<td class="truncate-cell" title="${safe}">${safe}</td>`;
+      }
+      return `<td>${safe}</td>`;
+    }
+
+    function renderMobileCards(rows) {
+      const container = document.getElementById('mobileCards');
+      if (!rows.length) {
+        container.innerHTML =
+          '<div class="m-card" style="text-align:center;color:var(--muted);">Không có cont phù hợp.</div>';
+        return;
+      }
+
+      container.innerHTML = rows
+        .map((row, idx) => {
+          const cardClass = row.bienSoXe ? 'm-card has-truck' : 'm-card no-truck';
+          const truckHtml = row.bienSoXe
+            ? `<span class="status-cell ok">${escapeHtml(row.bienSoXe)}</span>`
+            : '<span class="status-cell warn">Chưa điều xe</span>';
+          const pickup = formatEmptyPickup(row);
+          const dirClass = row.nhapXuat === 'X' ? 'x' : 'n';
+
+          return `
+            <div class="${cardClass}" onclick="openDetailModal(${idx})">
+              <div class="m-card-top">
+                <div class="m-card-meta">
+                  ${renderGnkdBadge(row)}
+                  <span class="dir-tag ${dirClass}">${escapeHtml(row.nhapXuat)}</span>
+                  <strong>${escapeHtml(row.chuHang)}</strong>
+                  <span>${escapeHtml(formatYmdToShort(row.ngayTraHang))}</span>
+                  ${row.chuyenTau ? `<span>${escapeHtml(row.chuyenTau)}</span>` : ''}
+                  ${pickup !== 'Chưa rõ' ? `<span>${escapeHtml(pickup)}</span>` : ''}
+                </div>
+                <button type="button" class="copy-btn" onclick="event.stopPropagation(); copyRow(${idx}, this)">Sao chép</button>
+              </div>
+              <div class="m-card-kho">${escapeHtml(formatCustomerWarehouse(row))}</div>
+              <div class="m-card-line">
+                <span>Cont: <strong>${escapeHtml(row.soCont || 'Chưa có')}</strong></span>
+                ${truckHtml}
+              </div>
+              <div class="m-card-sub">
+                <span>${escapeHtml(row.hangHoa || 'Chưa rõ')}${row.trongLuong ? ` (${escapeHtml(row.trongLuong)}T)` : ''}</span>
+                <span>${escapeHtml(row.tenTaiXe || '')}${row.donViVc ? ` / ${escapeHtml(row.donViVc)}` : ''}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderTable(rows) {
+      renderMobileCards(rows);
+      const tbody = document.getElementById('tableBody');
+      if (!rows.length) {
+        tbody.innerHTML =
+          '<tr><td colspan="15" class="empty-row">Không có cont phù hợp với điều kiện lọc.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map((row, idx) => {
+          const rowClass = row.bienSoXe ? 'has-truck' : 'no-truck';
+          const plateHtml = row.bienSoXe
+            ? `<span class="status-cell ok">${escapeHtml(row.bienSoXe)}</span>`
+            : '<span class="status-cell warn">Chưa điều xe</span>';
+          const pickupText = formatEmptyPickup(row);
+
+          return `
+            <tr class="${rowClass}" onclick="openDetailModal(${idx})">
+              <td style="text-align: center;">
+                <button type="button" class="copy-btn" onclick="event.stopPropagation(); copyRow(${idx}, this)">Copy</button>
+              </td>
+              <td title="${escapeHtml(row.ngayTraHang)}">${escapeHtml(formatYmdToShort(row.ngayTraHang))}</td>
+              <td>${renderGnkdBadge(row)}</td>
+              <td title="${escapeHtml(row.tau)}">${escapeHtml(row.chuyenTau)}</td>
+              ${renderExpandableCell(formatCustomerWarehouse(row))}
+              ${renderExpandableCell(row.diaChi)}
+              <td class="compact-cell" title="${escapeHtml(row.hangHoa)}">${escapeHtml(row.hangHoa)}</td>
+              <td style="text-align: right;">${escapeHtml(row.trongLuong)}</td>
+              <td class="compact-cell" title="${escapeHtml(pickupText)}">${escapeHtml(pickupText)}</td>
+              <td>${escapeHtml(row.soCont)}</td>
+              <td>${escapeHtml(row.soSeal)}</td>
+              <td class="compact-cell" title="${escapeHtml(row.donViVc)}">${escapeHtml(row.donViVc)}</td>
+              <td>${plateHtml}</td>
+              <td class="driver-cell" title="${escapeHtml(row.tenTaiXe)}">${escapeHtml(row.tenTaiXe)}</td>
+              <td>${escapeHtml(row.soDienThoai)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function filterTable() {
+      const dateVal = document.getElementById('dateFilter').value.trim();
+      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const baseFiltered = allRows.filter((row) => {
+        if (dateVal && row.ngayTraHang !== dateVal) return false;
+        if (onlyNoTruck && row.bienSoXe) return false;
+        if (keyword) {
+          const haystack = [
+            row.gnkd,
+            row.chuHang,
+            row.nhapXuat,
+            row.ngayTraHang,
+            row.tau,
+            row.chuyenTau,
+            row.khachHang,
+            row.khoTra,
+            row.diaChi,
+            row.lienHe,
+            row.hangHoa,
+            row.trongLuong,
+            row.loaiCont,
+            row.noiLayCont,
+            row.noiHaCont,
+            row.cangDi,
+            row.cangDen,
+            row.soCont,
+            row.soSeal,
+            row.donViVc,
+            row.bienSoXe,
+            row.tenTaiXe,
+            row.soDienThoai,
+            row.cccd,
+            row.gplx
+          ]
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      const matchDir = (r) => selectedDir === 'ALL' || r.nhapXuat === selectedDir;
+      const matchOwner = (r) => selectedOwner === 'ALL' || r.chuHang === selectedOwner;
+      const matchGnkd = (r) => matchesGnkdFilter(r, selectedGnkd);
+      const matchSize = (r) => selectedContSize === 'ALL' || getContSize(r) === selectedContSize;
+
+      // Cross-filtered counts for each dropdown & pill
+      renderDirDropdown(baseFiltered.filter((r) => matchOwner(r) && matchGnkd(r) && matchSize(r)));
+      renderOwnerDropdown(baseFiltered.filter((r) => matchDir(r) && matchGnkd(r) && matchSize(r)));
+      renderGnkdDropdown(baseFiltered.filter((r) => matchDir(r) && matchOwner(r) && matchSize(r)));
+      syncContSizeButtons(baseFiltered.filter((r) => matchDir(r) && matchOwner(r) && matchGnkd(r)));
+
+      currentFilteredRows = baseFiltered.filter(
+        (r) => matchDir(r) && matchOwner(r) && matchGnkd(r) && matchSize(r)
+      );
+
+      syncQuickChips();
+      updateSummaryAndTitle(currentFilteredRows);
+      renderTable(currentFilteredRows);
+    }
+
+    // Dropdown open/close + item selection
+    document.getElementById('dirDropdownBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDropdown('dirDropdown');
+    });
+    document.getElementById('ownerDropdownBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDropdown('ownerDropdown');
+    });
+    document.getElementById('gnkdDropdownBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDropdown('gnkdDropdown');
+    });
+
+    document.getElementById('dirMenuList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-menu-item');
+      if (!btn) return;
+      selectedDir = btn.dataset.val || 'ALL';
+      closeAllDropdowns();
+      filterTable();
+    });
+
+    document.getElementById('ownerMenuList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-menu-item');
+      if (!btn) return;
+      selectedOwner = btn.dataset.val || 'ALL';
+      closeAllDropdowns();
+      filterTable();
+    });
+
+    document.getElementById('gnkdMenuList').addEventListener('click', (e) => {
+      const btn = e.target.closest('.filter-menu-item');
+      if (!btn) return;
+      selectedGnkd = btn.dataset.val || 'ALL';
+      closeAllDropdowns();
+      filterTable();
+    });
+
+    document.getElementById('ownerMenuSearch').addEventListener('input', (e) => filterMenuItems(e.target));
+    document.getElementById('gnkdMenuSearch').addEventListener('input', (e) => filterMenuItems(e.target));
+    document.getElementById('ownerMenuSearch').addEventListener('click', (e) => e.stopPropagation());
+    document.getElementById('gnkdMenuSearch').addEventListener('click', (e) => e.stopPropagation());
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.filter-dropdown')) {
+        closeAllDropdowns();
+      }
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      selectedDir = 'ALL';
+      selectedOwner = 'ALL';
+      selectedGnkd = 'ALL';
+      selectedContSize = 'ALL';
+      onlyNoTruck = false;
+      document.getElementById('searchInput').value = '';
+      closeAllDropdowns();
+      filterTable();
+    });
+
+    document.getElementById('contSizeBar').addEventListener('change', (e) => {
+      if (e.target && e.target.name === 'contSize') {
+        selectedContSize = e.target.value;
+        filterTable();
+      }
+    });
+
+    document.getElementById('dateChipBar').addEventListener('change', (e) => {
+      if (!e.target || e.target.name !== 'dateChip') return;
+      const dates = getQuickDates();
+      const val = e.target.value;
+      const dateInput = document.getElementById('dateFilter');
+      if (val === 'ALL') dateInput.value = '';
+      else if (val === 'YESTERDAY') dateInput.value = dates.yesterdayYmd;
+      else if (val === 'TODAY') dateInput.value = dates.todayYmd;
+      else if (val === 'TOMORROW') dateInput.value = dates.tomorrowYmd;
+      else if (val === 'DAYAFTER') dateInput.value = dates.dayAfterYmd;
+      filterTable();
+    });
+
+    document.getElementById('onlyNoTruckBtn').addEventListener('click', () => {
+      onlyNoTruck = !onlyNoTruck;
+      filterTable();
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('modalFooterCloseBtn').addEventListener('click', closeDetailModal);
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'detailModal') closeDetailModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeAllDropdowns();
+        closeDetailModal();
+      }
+    });
+
+    document.getElementById('dateFilter').addEventListener('change', filterTable);
+    document.getElementById('searchInput').addEventListener('input', filterTable);
+    document.getElementById('refreshBtn').addEventListener('click', () => loadData(true));
+
+    loadData(false);
+  </script>
+</body>
+</html>
