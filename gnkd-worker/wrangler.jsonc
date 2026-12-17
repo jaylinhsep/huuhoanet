@@ -1,0 +1,13 @@
+{
+  "name": "gnkd",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "keep_vars": true,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

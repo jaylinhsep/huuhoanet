@@ -17,8 +17,7 @@ const TMS_BASE_URL = 'https://vsho.vietsunlogistics.com';
 const CACHE_TTL_SECONDS = 60;
 const DRIVER_DETAIL_CACHE_TTL = 86400; // 24h per plate in aggregated map
 const DRIVER_NEG_CACHE_TTL_MS = 30 * 60 * 1000; // 30m for plates with no TMS CCCD/GPLX
-const MAX_TMS_LOOKUPS_PER_REQ = 20;
-const GNKD_HTML_URL = 'https://raw.githubusercontent.com/jaylinhsep/huuhoanet/main/gnkd/index.html';
+const MAX_TMS_LOOKUPS_PER_REQ = 25;
 const DAYS_BACK = 1; // Hôm qua (D-1)
 const DAYS_FORWARD = 2; // Ngày mai (D+1), Ngày kia (D+2)
 const EXPORT_OWNERS = ['LOG', 'PTTT', 'CSS', 'VSV', 'VSDAD', 'DPT', 'CANGNAMHAI'];
@@ -219,86 +218,7 @@ function isDriverCacheEntryValid(entry) {
   return false;
 }
 
-async function fetchTmsCv5Html(session, startDate, endDate) {
-  const form = new URLSearchParams({
-    userString: session.userString,
-    cv: '5',
-    idxem: '0',
-    kieuxem: '0',
-    loaiload: '4',
-    startDate,
-    endDate,
-    widthmh: '1920'
-  });
-
-  const res = await fetch(`${TMS_BASE_URL}/index-ajax.php`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-      Cookie: session.cookie
-    },
-    body: form.toString()
-  });
-  if (!res.ok) return '';
-  return res.text();
-}
-
-function parseTmsNumAttr(html, prefix, map, fieldName) {
-  const re = new RegExp(`id="${prefix}(\\d+)"[^>]*value="([^"]*)"`, 'gi');
-  let m;
-  while ((m = re.exec(html)) !== null) {
-    const id = m[1];
-    const raw = String(m[2] || '').trim();
-    const neg = raw.includes('-');
-    let num = Number(raw.replace(/[^0-9]/g, '')) || 0;
-    if (neg && num > 0) num = -num;
-    if (!map.has(id)) map.set(id, {});
-    const obj = map.get(id);
-    if (num !== 0 || obj[fieldName] === undefined) {
-      obj[fieldName] = num;
-    }
-  }
-}
-
-function parseTmsGnkdFromCv5(html, gnkdMap) {
-  if (!html) return;
-  const nvRe = /value="([^"]*)"[^>]*data-id="[^"]*<<\|(\d+)<<\|nhanVienGnkdPo<<\|/gi;
-  let m;
-  while ((m = nvRe.exec(html)) !== null) {
-    const val = cleanText(m[1]);
-    const id = m[2];
-    if (!gnkdMap.has(id)) gnkdMap.set(id, {});
-    const obj = gnkdMap.get(id);
-    if (val !== '' || obj.nhanVienGnkd === undefined) {
-      obj.nhanVienGnkd = val;
-    }
-  }
-  parseTmsNumAttr(html, 'chiPhiGnkdPo', gnkdMap, 'chiPhiGnkd');
-  parseTmsNumAttr(html, 'phiGnkdKtoan', gnkdMap, 'phiGnkdKtoan');
-  parseTmsNumAttr(html, 'phiGnkdThu', gnkdMap, 'phiGnkdThu');
-}
-
-async function fetchGnkdMapForDates(session, sortedDates) {
-  const gnkdMap = new Map();
-  if (!session || !sortedDates.length) return gnkdMap;
-
-  const windows = [];
-  for (let i = 0; i < sortedDates.length; i += 2) {
-    const start = sortedDates[i];
-    const end = sortedDates[Math.min(i + 1, sortedDates.length - 1)];
-    windows.push([start, end]);
-  }
-
-  const htmlList = await Promise.all(
-    windows.map(([start, end]) => fetchTmsCv5Html(session, start, end).catch(() => ''))
-  );
-  for (const html of htmlList) {
-    parseTmsGnkdFromCv5(html, gnkdMap);
-  }
-  return gnkdMap;
-}
-
-async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, refreshDrivers, existingSession = null) {
+async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, refreshDrivers) {
   const hasSecrets = Boolean(env && env.TMS_USER && env.TMS_PASS);
   const plateToIdPo = new Map();
   const vietsunPlates = [];
@@ -337,7 +257,7 @@ async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, refres
 
   if (hasSecrets && uncachedPlates.length > 0) {
     try {
-      const session = existingSession || (await loginTms(env));
+      const session = await loginTms(env);
       if (session) {
         const batch = uncachedPlates.slice(0, MAX_TMS_LOOKUPS_PER_REQ);
         let updated = false;
@@ -434,63 +354,13 @@ export default {
 
     const bypassCache = url.searchParams.get('refresh') === '1';
     const refreshDrivers = url.searchParams.get('refreshDrivers') === '1';
+    const ownerList = parseOwners(url.searchParams.get('chuhang'));
+    const ownerSet = new Set(ownerList);
+    const ownerLabel = ownerList.join(',');
 
-    // Serve live GNKD HTML page directly from Cloudflare Worker URL (/gnkd-view)
-    if (url.pathname === '/gnkd-view' || url.pathname === '/gnkd.html') {
-      const htmlCacheKey = new Request(`${url.origin}/__cache/gnkd-view-v1`, { method: 'GET' });
-      if (!bypassCache) {
-        const cachedHtml = await cache.match(htmlCacheKey);
-        if (cachedHtml) return cachedHtml;
-      }
-      try {
-        const rawRes = await fetch(`${GNKD_HTML_URL}?t=${Date.now()}`, {
-          headers: { 'User-Agent': 'Cloudflare-Worker' }
-        });
-        if (!rawRes.ok) throw new Error(`HTTP ${rawRes.status}`);
-        const html = await rawRes.text();
-        const htmlResp = new Response(html, {
-          status: 200,
-          headers: {
-            'Content-Type': 'text/html; charset=utf-8',
-            'Cache-Control': `public, max-age=${CACHE_TTL_SECONDS}`
-          }
-        });
-        ctx.waitUntil(cache.put(htmlCacheKey, htmlResp.clone()));
-        return htmlResp;
-      } catch (err) {
-        return new Response(`Không thể tải trang GNKD: ${err.message}`, {
-          status: 502,
-          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-        });
-      }
-    }
-
-    const isGnkdMode = url.pathname === '/gnkd' || url.pathname === '/gnkd/';
-    const rawChuhang = url.searchParams.get('chuhang') || '';
-    const ownerList = isGnkdMode
-      ? rawChuhang.trim().toUpperCase() && rawChuhang.trim().toUpperCase() !== 'ALL'
-        ? parseOwners(rawChuhang)
-        : []
-      : parseOwners(rawChuhang);
-    const ownerSet = ownerList.length ? new Set(ownerList) : null;
-    const ownerLabel = ownerList.length ? ownerList.join(',') : 'ALL';
-
-    const rawXuatNhap = String(url.searchParams.get('xuatnhap') || (isGnkdMode ? 'ALL' : 'X'))
-      .trim()
-      .toUpperCase();
-    const allowedDirs = isGnkdMode
-      ? rawXuatNhap === 'X'
-        ? new Set(['X'])
-        : rawXuatNhap === 'N'
-        ? new Set(['N'])
-        : new Set(['X', 'N'])
-      : new Set(['X']);
-    const dirLabel = isGnkdMode ? (allowedDirs.size === 1 ? Array.from(allowedDirs)[0] : 'ALL') : 'X';
-
-    // Canonical cache key per endpoint + filter
-    const cacheUrl = new URL(url.origin + (isGnkdMode ? '/gnkd' : url.pathname));
+    // Canonical cache key per chuhang filter
+    const cacheUrl = new URL(url.origin + url.pathname);
     cacheUrl.searchParams.set('chuhang', ownerLabel);
-    if (isGnkdMode) cacheUrl.searchParams.set('xuatnhap', dirLabel);
     const cacheKey = new Request(cacheUrl.toString(), { method: 'GET' });
 
     if (!bypassCache) {
@@ -514,17 +384,10 @@ export default {
         periodSet.add(getPeriodParam(d));
       }
 
-      const sortedTargetDates = Array.from(targetDates).sort();
       const periods = Array.from(periodSet);
 
-      const tmsLoginPromise =
-        isGnkdMode && env && env.TMS_USER && env.TMS_PASS
-          ? loginTms(env).catch(() => null)
-          : Promise.resolve(null);
-
-      const [driversRes, tmsSession, ...periodResults] = await Promise.all([
+      const [driversRes, ...periodResults] = await Promise.all([
         fetch(driversUrl, { headers: { Accept: 'application/json' } }),
-        tmsLoginPromise,
         ...periods.map((p) =>
           fetch(`${originBase}?ngay=${encodeURIComponent(p)}`, {
             headers: { Accept: 'application/json' }
@@ -541,14 +404,8 @@ export default {
         }
       }
 
-      const gnkdMapPromise =
-        isGnkdMode && tmsSession
-          ? fetchGnkdMapForDates(tmsSession, sortedTargetDates).catch(() => new Map())
-          : Promise.resolve(new Map());
-
-      const [driversJson, gnkdMap, ...periodJsons] = await Promise.all([
+      const [driversJson, ...periodJsons] = await Promise.all([
         driversRes.json(),
-        gnkdMapPromise,
         ...periodResults.map((r) => r.json())
       ]);
 
@@ -560,11 +417,12 @@ export default {
         for (const item of arr) {
           if (!item) continue;
 
+          // Only Export containers (X)
           const dir = String(item.xuatNhapPo || '').trim().toUpperCase();
-          if (!allowedDirs.has(dir)) continue;
+          if (dir !== 'X') continue;
 
           const owner = String(item.chuHangPo || '').trim().toUpperCase();
-          if (ownerSet && !ownerSet.has(owner)) continue;
+          if (!ownerSet.has(owner)) continue;
 
           const ngay = String(item.ngayTraHang || '').trim();
           if (!targetDates.has(ngay)) continue;
@@ -579,8 +437,6 @@ export default {
       const ownerRank = new Map(EXPORT_OWNERS.map((o, idx) => [o, idx]));
 
       const rows = Array.from(mergedById.values()).map((item) => {
-        const idPo = String(item.idPo || '').trim();
-        const dir = String(item.xuatNhapPo || '').trim().toUpperCase();
         const owner = String(item.chuHangPo || '').trim().toUpperCase();
         const plate = cleanText(item.soXePo);
         const driverInfo = driverMap.get(normalizePlate(plate));
@@ -591,11 +447,11 @@ export default {
         const c40 = Number(item.cont40Po) || 0;
         const loaiCont = c40 > 0 ? "40'" : c20 > 0 ? "20'" : '';
 
-        const row = {
-          idPo,
+        return {
+          idPo: String(item.idPo || '').trim(),
           chuHang: owner,
           ngayTraHang: String(item.ngayTraHang || '').trim(),
-          nhapXuat: dir,
+          nhapXuat: 'X',
           tau: cleanText(item.tauPo),
           chuyenTau: cleanText(item.chuyenPo),
           khachHang,
@@ -620,37 +476,13 @@ export default {
           cccd: driverInfo && driverInfo.cccd ? driverInfo.cccd : '',
           gplx: driverInfo && driverInfo.gplx ? driverInfo.gplx : ''
         };
-
-        if (isGnkdMode) {
-          const gInfo = gnkdMap.get(idPo) || {};
-          const nv = cleanText(gInfo.nhanVienGnkd || '');
-          const kiemDem =
-            dir === 'N'
-              ? !nv
-                ? ''
-                : nv.toLowerCase() === 'không'
-                ? 'Không'
-                : 'Có'
-              : '';
-          row.gnkd = nv;
-          row.nhanVienGnkd = nv;
-          row.kiemDem = kiemDem;
-          row.chiPhiGnkd = gInfo.chiPhiGnkd || 0;
-          row.phiGnkdKtoan = gInfo.phiGnkdKtoan || 0;
-          row.phiGnkdThu = gInfo.phiGnkdThu || 0;
-        }
-
-        return row;
       });
 
-      await enrichMissingDriversFromTms(rows, env, ctx, cache, url.origin, refreshDrivers, tmsSession);
+      await enrichMissingDriversFromTms(rows, env, ctx, cache, url.origin, refreshDrivers);
 
       rows.sort((a, b) => {
         if (a.ngayTraHang !== b.ngayTraHang) {
           return a.ngayTraHang.localeCompare(b.ngayTraHang);
-        }
-        if (isGnkdMode && a.nhapXuat !== b.nhapXuat) {
-          return a.nhapXuat.localeCompare(b.nhapXuat);
         }
         const oa = ownerRank.has(a.chuHang) ? ownerRank.get(a.chuHang) : 999;
         const ob = ownerRank.has(b.chuHang) ? ownerRank.get(b.chuHang) : 999;
@@ -660,34 +492,17 @@ export default {
         return a.khoTra.localeCompare(b.khoTra, 'vi');
       });
 
-      const distinctOwners = Array.from(new Set(rows.map((r) => r.chuHang).filter(Boolean))).sort((a, b) => {
-        const oa = ownerRank.has(a) ? ownerRank.get(a) : 999;
-        const ob = ownerRank.has(b) ? ownerRank.get(b) : 999;
-        return oa !== ob ? oa - ob : a.localeCompare(b);
-      });
-
-      const payloadObj = {
+      const payload = JSON.stringify({
         ok: true,
-        mode: isGnkdMode ? 'gnkd' : 'xuat',
+        mode: 'xuat',
         chuhang: ownerLabel,
-        owners: isGnkdMode ? distinctOwners : ownerList,
-        xuatnhap: dirLabel,
-        dates: sortedTargetDates,
+        owners: ownerList,
+        xuatnhap: 'X',
+        dates: Array.from(targetDates).sort(),
         count: rows.length,
         updatedAt: new Date().toISOString(),
         rows
-      };
-
-      if (isGnkdMode) {
-        const gnkdSet = new Set();
-        for (const r of rows) {
-          if (r.gnkd) gnkdSet.add(r.gnkd);
-        }
-        payloadObj.gnkdValues = Array.from(gnkdSet).sort((a, b) => a.localeCompare(b, 'vi'));
-        payloadObj.tmsSessionOk = Boolean(tmsSession);
-      }
-
-      const payload = JSON.stringify(payloadObj);
+      });
 
       const response = new Response(payload, {
         status: 200,
