@@ -258,7 +258,7 @@ async function fetchGnkdMapForDates(session, sortedDates) {
 }
 
 function getDriverMapCacheRequest(origin) {
-  return new Request(`${origin}/__cache/tms-gnkd-drivers-map-v1`, {
+  return new Request(`${origin}/__cache/tms-gnkd-drivers-map-v2`, {
     method: 'GET'
   });
 }
@@ -295,15 +295,19 @@ function isDriverCacheEntryValid(entry) {
 
 async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, refreshDrivers, existingSession = null) {
   const hasSecrets = Boolean(env && env.TMS_USER && env.TMS_PASS);
+  const missingAnyPlates = new Set();
   const plateToIdPo = new Map();
   const vietsunPlates = [];
   const otherPlates = [];
 
   for (const r of rows) {
-    if (!r.bienSoXe || !r.idPo) continue;
+    if (!r.bienSoXe) continue;
     if (r.cccd && r.gplx) continue;
     const key = normalizePlate(r.bienSoXe);
-    if (!key || plateToIdPo.has(key)) continue;
+    if (!key) continue;
+    missingAnyPlates.add(key);
+    if (r.nhapXuat !== 'X' || !r.idPo) continue; // ajax-gvt loai=19 only returns CCCD/GPLX for Export trips
+    if (plateToIdPo.has(key)) continue;
     plateToIdPo.set(key, r.idPo);
     if (String(r.donViVc || '').toUpperCase().includes('VIETSUN')) {
       vietsunPlates.push(key);
@@ -312,20 +316,22 @@ async function enrichMissingDriversFromTms(rows, env, ctx, cache, origin, refres
     }
   }
 
-  if (plateToIdPo.size === 0) return;
+  if (missingAnyPlates.size === 0) return;
 
-  const orderedPlates = [...vietsunPlates, ...otherPlates];
   const driverCacheObj = refreshDrivers ? {} : await readDriverMapCache(cache, origin);
   const cachedMap = new Map();
-  const uncachedPlates = [];
+  for (const plateKey of missingAnyPlates) {
+    const entry = driverCacheObj[plateKey];
+    if (entry && (entry.cccd || entry.gplx)) {
+      cachedMap.set(plateKey, entry);
+    }
+  }
 
+  const orderedPlates = [...vietsunPlates, ...otherPlates];
+  const uncachedPlates = [];
   for (const plateKey of orderedPlates) {
     const entry = driverCacheObj[plateKey];
-    if (isDriverCacheEntryValid(entry)) {
-      if (entry.cccd || entry.gplx) {
-        cachedMap.set(plateKey, entry);
-      }
-    } else {
+    if (!isDriverCacheEntryValid(entry)) {
       uncachedPlates.push(plateKey);
     }
   }

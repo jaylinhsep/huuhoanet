@@ -1840,7 +1840,7 @@
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
 
-      if (row.bienSoXe && row.idPo && (!row.cccd || !row.gplx)) {
+      if (row.nhapXuat === 'X' && row.bienSoXe && row.idPo && (!row.cccd || !row.gplx)) {
         enrichRowDriverFromWorker(row);
       }
     }
