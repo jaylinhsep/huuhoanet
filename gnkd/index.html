@@ -1247,8 +1247,7 @@
               <th>Khách và kho đóng/trả</th>
               <th>Địa chỉ</th>
               <th>Hàng hóa</th>
-              <th class="right">TL</th>
-              <th>Rỗng / Cảng</th>
+              <th>Kho đóng/trả</th>
               <th>Số cont</th>
               <th>Số seal</th>
               <th>Đơn vị VC</th>
@@ -1937,7 +1936,7 @@
       const tbody = document.getElementById('tableBody');
       if (!rows.length) {
         tbody.innerHTML =
-          '<tr><td colspan="15" class="empty-row">Không có cont phù hợp với điều kiện lọc.</td></tr>';
+          '<tr><td colspan="14" class="empty-row">Không có cont phù hợp với điều kiện lọc.</td></tr>';
         return;
       }
 
@@ -1947,7 +1946,6 @@
           const plateHtml = row.bienSoXe
             ? `<span class="status-cell ok">${escapeHtml(row.bienSoXe)}</span>`
             : '<span class="status-cell warn">Chưa điều xe</span>';
-          const pickupText = formatEmptyPickup(row);
 
           return `
             <tr class="${rowClass}" onclick="openDetailModal(${idx})">
@@ -1960,8 +1958,7 @@
               ${renderExpandableCell(formatCustomerWarehouse(row))}
               ${renderExpandableCell(row.diaChi)}
               <td class="compact-cell" title="${escapeHtml(row.hangHoa)}">${escapeHtml(row.hangHoa)}</td>
-              <td style="text-align: right;">${escapeHtml(row.trongLuong)}</td>
-              <td class="compact-cell" title="${escapeHtml(pickupText)}">${escapeHtml(pickupText)}</td>
+              ${renderExpandableCell(row.khoTra || '')}
               <td>${escapeHtml(row.soCont)}</td>
               <td>${escapeHtml(row.soSeal)}</td>
               <td class="compact-cell" title="${escapeHtml(row.donViVc)}">${escapeHtml(row.donViVc)}</td>
