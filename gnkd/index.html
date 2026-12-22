@@ -1244,10 +1244,10 @@
               <th>Ngày</th>
               <th>GNKD</th>
               <th>Chuyến</th>
-              <th>Khách và kho đóng/trả</th>
+              <th>Khách hàng</th>
+              <th>Kho đóng/trả</th>
               <th>Địa chỉ</th>
               <th>Hàng hóa</th>
-              <th>Kho đóng/trả</th>
               <th>Số cont</th>
               <th>Số seal</th>
               <th>Đơn vị VC</th>
@@ -1955,10 +1955,10 @@
               <td title="${escapeHtml(row.ngayTraHang)}">${escapeHtml(formatYmdToShort(row.ngayTraHang))}</td>
               <td>${renderGnkdBadge(row)}</td>
               <td title="${escapeHtml(row.tau)}">${escapeHtml(row.chuyenTau)}</td>
-              ${renderExpandableCell(formatCustomerWarehouse(row))}
+              ${renderExpandableCell(row.khachHang || '')}
+              ${renderExpandableCell(row.khoTra || '')}
               ${renderExpandableCell(row.diaChi)}
               <td class="compact-cell" title="${escapeHtml(row.hangHoa)}">${escapeHtml(row.hangHoa)}</td>
-              ${renderExpandableCell(row.khoTra || '')}
               <td>${escapeHtml(row.soCont)}</td>
               <td>${escapeHtml(row.soSeal)}</td>
               <td class="compact-cell" title="${escapeHtml(row.donViVc)}">${escapeHtml(row.donViVc)}</td>
