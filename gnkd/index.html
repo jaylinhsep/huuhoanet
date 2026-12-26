@@ -194,24 +194,19 @@
       color: var(--ink);
     }
 
-    .subtitle-line {
-      margin: 0;
-      font-size: var(--text-sm);
-      color: var(--muted);
-    }
-
     /* Summary Strip */
     .summary-strip {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
+      flex-wrap: nowrap;
+      white-space: nowrap;
+      gap: 12px;
     }
 
     .summary-item {
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      gap: 5px;
       font-size: var(--text-sm);
       color: var(--muted);
     }
@@ -1101,11 +1096,29 @@
       .command-bar {
         padding: 14px;
       }
-      .summary-strip {
+      .command-head {
         gap: 10px;
+        padding-bottom: 12px;
       }
-      .summary-sep.hide-mobile {
-        display: none;
+      .summary-strip {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .summary-item {
+        font-size: 0.75rem;
+        gap: 4px;
+      }
+      .summary-item strong {
+        font-size: 0.95rem;
+      }
+      .summary-sep {
+        height: 14px;
+      }
+      .unassigned-switch {
+        padding: 4px 8px;
+        gap: 4px;
+        font-size: 0.75rem;
       }
       .dropdown-filter-bar {
         gap: 8px;
@@ -1177,16 +1190,13 @@
       <div class="command-head">
         <div>
           <h1 id="pageTitle">Kế hoạch Giao Nhận Kiểm Đếm</h1>
-          <p class="subtitle-line" id="pageSubtitle">Đang đồng bộ kế hoạch 4 ngày từ hệ thống TMS...</p>
         </div>
 
         <div class="summary-strip" id="statsRow">
-          <div class="summary-item">Tổng: <strong id="statTotal">0</strong></div>
-          <span class="summary-sep" aria-hidden="true"></span>
-          <div class="summary-item accent">Có GNKĐ: <strong id="statHasGnkd">0</strong></div>
+          <div class="summary-item accent">Tổng GNKD: <strong id="statHasGnkd">0</strong></div>
           <span class="summary-sep" aria-hidden="true"></span>
           <div class="summary-item ok">Đã có xe: <strong id="statHasTruck">0</strong></div>
-          <span class="summary-sep hide-mobile" aria-hidden="true"></span>
+          <span class="summary-sep" aria-hidden="true"></span>
           <button type="button" class="unassigned-switch" id="onlyNoTruckBtn" aria-pressed="false">
             Chưa có xe: <span id="statNoTruck">0</span>
           </button>
@@ -1643,9 +1653,6 @@
     }
 
     function updateSummaryAndTitle(rows) {
-      const dateVal = document.getElementById('dateFilter').value.trim();
-      const { yesterdayYmd, todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
-
       let hasTruckCount = 0;
       let noTruckCount = 0;
       let hasGnkdCount = 0;
@@ -1655,7 +1662,6 @@
         if (isGnkdAssigned(r)) hasGnkdCount++;
       }
 
-      document.getElementById('statTotal').textContent = rows.length;
       document.getElementById('statHasGnkd').textContent = hasGnkdCount;
       document.getElementById('statHasTruck').textContent = hasTruckCount;
       document.getElementById('statNoTruck').textContent = noTruckCount;
@@ -1664,25 +1670,7 @@
       noTruckBtn.classList.toggle('active', onlyNoTruck);
       noTruckBtn.setAttribute('aria-pressed', String(onlyNoTruck));
 
-      let dateLabel = '4 ngày (hôm qua đến ngày kia)';
-      if (dateVal === yesterdayYmd) dateLabel = `hôm qua (${formatYmdToDmy(dateVal)})`;
-      else if (dateVal === todayYmd) dateLabel = `hôm nay (${formatYmdToDmy(dateVal)})`;
-      else if (dateVal === tomorrowYmd) dateLabel = `ngày mai (${formatYmdToDmy(dateVal)})`;
-      else if (dateVal === dayAfterYmd) dateLabel = `ngày kia (${formatYmdToDmy(dateVal)})`;
-      else if (dateVal) dateLabel = `ngày ${formatYmdToDmy(dateVal)}`;
-
-      const parts = [];
-      parts.push(selectedDir === 'X' ? 'hàng xuất' : selectedDir === 'N' ? 'hàng nhập' : 'Xuất & Nhập');
-      if (selectedOwner !== 'ALL') parts.push(`chủ hàng ${selectedOwner}`);
-      if (selectedGnkd === '__ASSIGNED__') parts.push('đã có GNKĐ');
-      else if (selectedGnkd === '__UNASSIGNED__') parts.push('chưa có GNKĐ');
-      else if (selectedGnkd === '__EMPTY__') parts.push('chưa gán GNKĐ');
-      else if (selectedGnkd !== 'ALL') parts.push(`GNKĐ ${selectedGnkd}`);
-      if (selectedContSize !== 'ALL') parts.push(`loại ${selectedContSize}`);
-
       document.getElementById('pageTitle').textContent = 'Kế hoạch Giao Nhận Kiểm Đếm';
-      document.getElementById('pageSubtitle').textContent =
-        `Đang xem ${parts.join(', ')}, ${dateLabel}: ${rows.length} cont (${hasGnkdCount} có GNKĐ • ${noTruckCount} chưa điều xe)`;
 
       const hasActiveExtra =
         selectedDir !== 'ALL' ||
