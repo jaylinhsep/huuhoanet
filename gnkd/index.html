@@ -289,24 +289,34 @@
       width: 100%;
     }
 
+    .dropdown-triple {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 10px;
+    }
+
     .filter-dropdown {
       position: relative;
       display: inline-block;
+      min-width: 0;
     }
 
     .filter-dropdown-btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 6px;
       padding: 7px 12px;
       border-radius: 9px;
       border: 1px solid var(--border-strong);
       background-color: var(--surface);
       color: var(--ink);
       font-size: var(--text-sm);
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      max-width: 100%;
       transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
     }
 
@@ -322,15 +332,14 @@
       color: var(--accent);
     }
 
-    .filter-dropdown-label {
-      color: var(--muted);
-      font-weight: 500;
+    .filter-dropdown-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .filter-dropdown.open .filter-dropdown-label,
-    .filter-dropdown-btn.has-selection .filter-dropdown-label {
-      color: var(--accent);
-      opacity: 0.85;
+    .filter-dropdown-label {
+      font-weight: 700;
     }
 
     .filter-dropdown-value {
@@ -1123,8 +1132,20 @@
       .dropdown-filter-bar {
         gap: 8px;
       }
+      .dropdown-triple {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        width: 100%;
+      }
+      .filter-dropdown {
+        width: 100%;
+      }
       .filter-dropdown-btn {
-        padding: 6px 10px;
+        width: 100%;
+        padding: 7px 6px;
+        gap: 4px;
+        font-size: 0.75rem;
       }
       .segmented-scroll {
         width: 100%;
@@ -1203,50 +1224,55 @@
         </div>
       </div>
 
-      <!-- Hàng nút lọc sổ List: Lọc Xuất/Nhập, Chủ Hàng, Lọc GNKD -->
+      <!-- Hàng nút lọc xổ List: X/N | CHỦ HÀNG | GNKD -->
       <div class="filter-row">
         <div class="dropdown-filter-bar">
-          <!-- 1. Lọc Xuất/Nhập -->
-          <div class="filter-dropdown" id="dirDropdown">
-            <button type="button" class="filter-dropdown-btn" id="dirDropdownBtn" aria-expanded="false" aria-haspopup="listbox">
-              <span class="filter-dropdown-label">Lọc Xuất/Nhập:</span>
-              <span class="filter-dropdown-value" id="dirDropdownValue">Tất cả</span>
-              <svg class="filter-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-              </svg>
-            </button>
-            <div class="filter-dropdown-menu" role="listbox" aria-label="Chọn Xuất hoặc Nhập">
-              <div class="filter-menu-list" id="dirMenuList"></div>
+          <div class="dropdown-triple">
+            <!-- 1. X/N -->
+            <div class="filter-dropdown" id="dirDropdown">
+              <button type="button" class="filter-dropdown-btn" id="dirDropdownBtn" aria-expanded="false" aria-haspopup="listbox">
+                <span class="filter-dropdown-text">
+                  <span class="filter-dropdown-label">X/N</span><span class="filter-dropdown-value" id="dirDropdownValue"></span>
+                </span>
+                <svg class="filter-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </button>
+              <div class="filter-dropdown-menu" role="listbox" aria-label="Chọn Xuất hoặc Nhập">
+                <div class="filter-menu-list" id="dirMenuList"></div>
+              </div>
             </div>
-          </div>
 
-          <!-- 2. Chủ Hàng -->
-          <div class="filter-dropdown" id="ownerDropdown">
-            <button type="button" class="filter-dropdown-btn" id="ownerDropdownBtn" aria-expanded="false" aria-haspopup="listbox">
-              <span class="filter-dropdown-label">Chủ Hàng:</span>
-              <span class="filter-dropdown-value" id="ownerDropdownValue">Tất cả</span>
-              <svg class="filter-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-              </svg>
-            </button>
-            <div class="filter-dropdown-menu" role="listbox" aria-label="Chọn Chủ Hàng">
-              <input type="text" class="filter-menu-search" id="ownerMenuSearch" placeholder="Tìm chủ hàng..." autocomplete="off" />
-              <div class="filter-menu-list" id="ownerMenuList"></div>
+            <!-- 2. CHỦ HÀNG -->
+            <div class="filter-dropdown" id="ownerDropdown">
+              <button type="button" class="filter-dropdown-btn" id="ownerDropdownBtn" aria-expanded="false" aria-haspopup="listbox">
+                <span class="filter-dropdown-text">
+                  <span class="filter-dropdown-label">CHỦ HÀNG</span><span class="filter-dropdown-value" id="ownerDropdownValue"></span>
+                </span>
+                <svg class="filter-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </button>
+              <div class="filter-dropdown-menu" role="listbox" aria-label="Chọn Chủ Hàng">
+                <input type="text" class="filter-menu-search" id="ownerMenuSearch" placeholder="Tìm chủ hàng..." autocomplete="off" />
+                <div class="filter-menu-list" id="ownerMenuList"></div>
+              </div>
             </div>
-          </div>
 
-          <!-- 3. Lọc GNKD -->
-          <div class="filter-dropdown" id="gnkdDropdown">
-            <button type="button" class="filter-dropdown-btn" id="gnkdDropdownBtn" aria-expanded="false" aria-haspopup="listbox">
-              <span class="filter-dropdown-label">Lọc GNKD:</span>
-              <span class="filter-dropdown-value" id="gnkdDropdownValue">Tất cả</span>
-              <svg class="filter-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-              </svg>
-            </button>
-            <div class="filter-dropdown-menu" role="listbox" aria-label="Chọn nhân viên GNKĐ">
-              <input type="text" class="filter-menu-search" id="gnkdMenuSearch" placeholder="Tìm tên GNKĐ..." autocomplete="off" />
-              <div class="filter-menu-list" id="gnkdMenuList"></div>
+            <!-- 3. GNKD -->
+            <div class="filter-dropdown" id="gnkdDropdown">
+              <button type="button" class="filter-dropdown-btn" id="gnkdDropdownBtn" aria-expanded="false" aria-haspopup="listbox">
+                <span class="filter-dropdown-text">
+                  <span class="filter-dropdown-label">GNKD</span><span class="filter-dropdown-value" id="gnkdDropdownValue"></span>
+                </span>
+                <svg class="filter-caret" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </button>
+              <div class="filter-dropdown-menu" role="listbox" aria-label="Chọn nhân viên GNKĐ">
+                <input type="text" class="filter-menu-search" id="gnkdMenuSearch" placeholder="Tìm tên GNKĐ..." autocomplete="off" />
+                <div class="filter-menu-list" id="gnkdMenuList"></div>
+              </div>
             </div>
           </div>
 
@@ -1544,7 +1570,8 @@
         .join('');
 
       const active = options.find((o) => o.val === selectedDir) || options[0];
-      document.getElementById('dirDropdownValue').textContent = `${active.shortLabel} (${active.count})`;
+      document.getElementById('dirDropdownValue').textContent =
+        selectedDir === 'ALL' ? '' : `: ${active.shortLabel}`;
       document.getElementById('dirDropdownBtn').classList.toggle('has-selection', selectedDir !== 'ALL');
     }
 
@@ -1578,7 +1605,8 @@
         .join('');
 
       const active = options.find((o) => o.val === selectedOwner) || options[0];
-      document.getElementById('ownerDropdownValue').textContent = `${active.shortLabel} (${active.count})`;
+      document.getElementById('ownerDropdownValue').textContent =
+        selectedOwner === 'ALL' ? '' : `: ${active.shortLabel}`;
       document.getElementById('ownerDropdownBtn').classList.toggle('has-selection', selectedOwner !== 'ALL');
     }
 
@@ -1630,8 +1658,9 @@
         .join('');
 
       const active = options.find((o) => o.val === selectedGnkd) || options[0];
-      document.getElementById('gnkdDropdownValue').textContent = `${active.shortLabel} (${active.count})`;
-      document.getElementById('gnkdDropdownBtn').classList.toggle('has-selection', selectedGnkd !== 'ALL');
+      document.getElementById('gnkdDropdownValue').textContent =
+        selectedGnkd === '__ASSIGNED__' ? '' : `: ${active.shortLabel}`;
+      document.getElementById('gnkdDropdownBtn').classList.toggle('has-selection', selectedGnkd !== '__ASSIGNED__');
     }
 
     function syncContSizeButtons(rowsForSizeCounts) {
