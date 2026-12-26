@@ -514,18 +514,71 @@
       opacity: 0.78;
     }
 
-    #dateFilter {
-      padding: 7px 11px;
-      border: 1px solid var(--border-strong);
-      border-radius: 8px;
+    .date-picker-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 6px;
       font-size: var(--text-sm);
-      background-color: var(--surface);
-      color: var(--ink);
-      outline: none;
-      transition: border-color 150ms var(--ease-out);
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
     }
 
-    #dateFilter:focus,
+    .date-picker-chip:hover {
+      color: var(--ink);
+    }
+
+    .date-picker-chip.active {
+      background-color: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(12, 27, 46, 0.08);
+    }
+
+    .date-picker-chip svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .date-picker-custom {
+      font-weight: 700;
+      display: none;
+    }
+
+    .date-picker-chip.active .date-picker-custom {
+      display: inline;
+    }
+
+    #dateFilter {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+      border: 0;
+      padding: 0;
+      margin: 0;
+    }
+
+    #dateFilter::-webkit-calendar-picker-indicator {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
     #searchInput:focus {
       border-color: var(--accent);
     }
@@ -1198,12 +1251,6 @@
         <div class="filter-group">
           <div class="segmented-scroll">
             <div class="segmented" id="dateChipBar" role="radiogroup" aria-label="Chọn ngày nhanh">
-              <input type="radio" name="dateChip" id="chipAllDays" value="ALL" />
-              <label for="chipAllDays">4 ngày</label>
-
-              <input type="radio" name="dateChip" id="chipYesterday" value="YESTERDAY" />
-              <label for="chipYesterday">Hôm qua</label>
-
               <input type="radio" name="dateChip" id="chipToday" value="TODAY" checked />
               <label for="chipToday">Hôm nay</label>
 
@@ -1212,9 +1259,19 @@
 
               <input type="radio" name="dateChip" id="chipDayAfter" value="DAYAFTER" />
               <label for="chipDayAfter">Ngày kia</label>
+
+              <div class="date-picker-chip" id="datePickerChip" title="Chọn ngày khác">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span class="date-picker-custom" id="datePickerCustomText"></span>
+                <input type="date" id="dateFilter" aria-label="Chọn ngày cụ thể" />
+              </div>
             </div>
           </div>
-          <input type="date" id="dateFilter" aria-label="Chọn ngày cụ thể" />
         </div>
 
         <div class="search-wrap">
@@ -1359,13 +1416,21 @@
 
     function syncQuickChips() {
       const dateVal = document.getElementById('dateFilter').value.trim();
-      const { yesterdayYmd, todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
+      const { todayYmd, tomorrowYmd, dayAfterYmd } = getQuickDates();
 
-      document.getElementById('chipAllDays').checked = dateVal === '';
-      document.getElementById('chipYesterday').checked = dateVal === yesterdayYmd;
-      document.getElementById('chipToday').checked = dateVal === todayYmd;
-      document.getElementById('chipTomorrow').checked = dateVal === tomorrowYmd;
-      document.getElementById('chipDayAfter').checked = dateVal === dayAfterYmd;
+      const isToday = dateVal === todayYmd;
+      const isTomorrow = dateVal === tomorrowYmd;
+      const isDayAfter = dateVal === dayAfterYmd;
+
+      document.getElementById('chipToday').checked = isToday;
+      document.getElementById('chipTomorrow').checked = isTomorrow;
+      document.getElementById('chipDayAfter').checked = isDayAfter;
+
+      const isCustom = Boolean(dateVal && !isToday && !isTomorrow && !isDayAfter);
+      const pickerChip = document.getElementById('datePickerChip');
+      const customText = document.getElementById('datePickerCustomText');
+      pickerChip.classList.toggle('active', isCustom);
+      customText.textContent = isCustom ? formatYmdToShort(dateVal) : '';
     }
 
     function getContSize(row) {
@@ -2105,9 +2170,7 @@
       const dates = getQuickDates();
       const val = e.target.value;
       const dateInput = document.getElementById('dateFilter');
-      if (val === 'ALL') dateInput.value = '';
-      else if (val === 'YESTERDAY') dateInput.value = dates.yesterdayYmd;
-      else if (val === 'TODAY') dateInput.value = dates.todayYmd;
+      if (val === 'TODAY') dateInput.value = dates.todayYmd;
       else if (val === 'TOMORROW') dateInput.value = dates.tomorrowYmd;
       else if (val === 'DAYAFTER') dateInput.value = dates.dayAfterYmd;
       filterTable();
@@ -2127,6 +2190,15 @@
       if (e.key === 'Escape') {
         closeAllDropdowns();
         closeDetailModal();
+      }
+    });
+
+    document.getElementById('datePickerChip').addEventListener('click', () => {
+      const dateInput = document.getElementById('dateFilter');
+      if (dateInput && typeof dateInput.showPicker === 'function') {
+        try {
+          dateInput.showPicker();
+        } catch {}
       }
     });
 
